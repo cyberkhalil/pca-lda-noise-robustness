@@ -102,7 +102,7 @@ def tab_aug_fixed():
              r" & \multicolumn{2}{c}{Test $\sigma$=0.1} & \multicolumn{2}{c}{Test $\sigma$=0.2} & Test $\sigma$=0.3 \\",
              r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}",
              r"Train $\sigma$ & PCA & LDA & PCA & LDA & PCA / LDA \\", r"\midrule"]
-    for st in [0.0, 0.1, 0.2]:
+    for st in [0.0, 0.1, 0.2, 0.3]:
         d = df[df.sigma_train == st].set_index("sigma_test")
         lines.append(f"{st:g} & {d.loc[0.1,'pca30_mean']*100:.1f} & {d.loc[0.1,'lda9_mean']*100:.1f} & "
                      f"{d.loc[0.2,'pca30_mean']*100:.1f} & {d.loc[0.2,'lda9_mean']*100:.1f} & "

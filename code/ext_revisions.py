@@ -72,7 +72,7 @@ def revision_classifiers():
 def revision_augmentation():
     Xtr, ytr, Xte, yte = ec.load_uci()
     rows = []
-    for sigma_train in [0.0, 0.1, 0.2]:
+    for sigma_train in [0.0, 0.1, 0.2, 0.3]:
         rng = np.random.default_rng(42 + int(sigma_train * 100))
         if sigma_train > 0:
             Xa = np.vstack([Xtr] + [ec.gaussian_noise(Xtr, sigma_train, rng) for _ in range(3)])

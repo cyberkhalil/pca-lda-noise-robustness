@@ -148,6 +148,18 @@ def real_degradations():
     write("tab_real.tex", lines)
 
 
+def noisy_eps():
+    df = pd.read_csv(RES / "noisy_eps.csv")
+    lines = [r"\begin{tabular}{lccccccc}", r"\toprule",
+             r"Data & $\sigma$ & $\epsilon_{\mathrm{clean}}$ & $\epsilon_{\mathrm{noisy}}$ & $\epsilon_{\mathrm{oracle}}$ & acc. clean & acc. noisy & acc. oracle \\", r"\midrule"]
+    for _, r in df.iterrows():
+        lines.append(f"{r.dataset} & {r.sigma:g} & {r.eps_clean:g} & {r.eps_noisy:g} & "
+                     f"{r.eps_oracle:g} & {pct(r.acc_clean, 2)} & {pct(r.acc_noisy, 2)} & "
+                     f"{pct(r.acc_oracle, 2)} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("tab_noisy_eps.tex", lines)
+
+
 if __name__ == "__main__":
     sensor()
     real_degradations()
@@ -155,3 +167,4 @@ if __name__ == "__main__":
     extra_data()
     stats_strong()
     baselines()
+    noisy_eps()

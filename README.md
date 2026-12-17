@@ -2,7 +2,7 @@
 
 Code and results for the manuscript *Robustness of PCA and LDA to Noise in Image Data: Statistical Validation, Cross-Dataset Evidence and Noise-Aware Shrinkage* by Mahmoud Waleed Khalil (corresponding author, ORCID 0009-0000-2557-0964) and Mohammed Alhanjouri.
 
-The study compares principal component analysis (PCA) and linear discriminant analysis (LDA) as noise-robust subspace projections on six image datasets (UCI 8x8 digits, MNIST, ORL and Yale faces, USPS, Fashion-MNIST), the MNIST-C benchmark and a Poisson-Gaussian sensor model, with paired repeated noise realisations, exact Wilcoxon tests with Holm/BH correction, bootstrap confidence intervals, five-fold cross-validation, a shrinkage study and neural and kernel baselines.
+The study compares principal component analysis (PCA) and linear discriminant analysis (LDA) as noise-robust subspace projections on seven image datasets (UCI 8x8 digits, MNIST, ORL and Yale faces, USPS, Fashion-MNIST and SVHN), the MNIST-C benchmark and a Poisson-Gaussian sensor model, with paired repeated noise realisations, exact Wilcoxon tests with Holm/BH correction, bootstrap confidence intervals, five-fold cross-validation, a shrinkage study and neural and kernel baselines.
 
 ## Repository layout
 

@@ -50,6 +50,12 @@ class Value:
     scale: float = 100.0
     decimals: int = 1
     label: str = ""
+    optional: bool = False   # no number is printed when the CSV value is NaN
+                            # (e.g. the std of a level-0 noise row)
+    agg: str = ""           # "mean"/"std": reduce the rows matched by the filters
+                            # instead of requiring exactly one row
+    minus: str = ""         # subtract this CSV column of the same row before
+                            # scaling (gain = best - default)
 
     @property
     def name(self) -> str:
@@ -85,6 +91,292 @@ class Col:
 #    CSV columns the generator prints.
 # ===========================================================================
 TABLE_MAP = {
+    # ------------------------------------------------------------------
+    # make_tables.clean_table()
+    # ------------------------------------------------------------------
+    "tab_clean.tex": {
+        "csv": ["results/clean_accuracy.csv"],
+        "layout": "matrix",
+        "n_labels": 1,                       # cell 0 = method
+        # The printed method is the CSV method name (\% is unescaped by
+        # label_text); clean_table() drops duplicate method rows.
+        "row_key": "method",
+        "cols": [
+            # f"{int(r['dim'])}"
+            Col("Dim.", values=(Value("dim", 1.0, 0),)),
+            # f"{r.acc_1nn*100:.2f}" / f"{r.acc_5nn*100:.2f}"
+            Col("1-NN", values=(Value("acc_1nn"),)),
+            Col("5-NN", values=(Value("acc_5nn"),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # make_tables.noise_table(noise, name)
+    # ------------------------------------------------------------------
+    "tab_gaussian.tex": {
+        "csv": ["results/noise_accuracy_summary.csv"],
+        "layout": "label_rows",
+        "label_rules": [("level", "level")],  # level row label "0", "0.05", ...
+        "fixed": [("noise", "eq", "gaussian")],
+        "cols": [
+            # PRIMARY = ["Raw (64D)", "PCA-10", "PCA-30", "PCA-95% (29)",
+            #            "LDA-9", "PCA-30+LDA-9"]
+            # f"{mu:.1f}" or f"{mu:.1f}$\pm${sd:.1f}" when the std is not NaN
+            Col("Raw (64D)",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "Raw (64D)"),)),
+            Col("PCA-10",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-10"),)),
+            Col("PCA-30",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-30"),)),
+            Col(r"PCA-95\% (29)",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-95% (29)"),)),
+            Col("LDA-9",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "LDA-9"),)),
+            Col("PCA-30+LDA-9",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-30+LDA-9"),)),
+        ],
+    },
+    "tab_saltpepper.tex": {
+        "csv": ["results/noise_accuracy_summary.csv"],
+        "layout": "label_rows",
+        "label_rules": [("level", "level")],
+        "fixed": [("noise", "eq", "saltpepper")],
+        "cols": [
+            Col("Raw (64D)",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "Raw (64D)"),)),
+            Col("PCA-10",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-10"),)),
+            Col("PCA-30",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-30"),)),
+            Col(r"PCA-95\% (29)",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-95% (29)"),)),
+            Col("LDA-9",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "LDA-9"),)),
+            Col("PCA-30+LDA-9",
+                values=(Value("acc_1nn_mean"), Value("acc_1nn_std", optional=True)),
+                filters=(("method", "eq", "PCA-30+LDA-9"),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_tables.tab_cv()
+    # ------------------------------------------------------------------
+    "tab_cv.tex": {
+        "csv": ["results_ext/cv_accuracy_summary.csv"],
+        "layout": "matrix",
+        "n_labels": 1,                       # cell 0 = method
+        "row_key": "method",
+        # levels = [("clean", 0.0), ("gaussian", 0.2), ("gaussian", 0.3),
+        #           ("saltpepper", 0.2)]; cells f"{mean*100:.2f}$\pm${std*100:.2f}"
+        "cols": [
+            Col("Clean", values=(Value("mean"), Value("std")),
+                filters=(("noise", "eq", "clean"), ("level", "level", 0.0))),
+            Col("Gaussian 0.2", values=(Value("mean"), Value("std")),
+                filters=(("noise", "eq", "gaussian"), ("level", "level", 0.2))),
+            Col("Gaussian 0.3", values=(Value("mean"), Value("std")),
+                filters=(("noise", "eq", "gaussian"), ("level", "level", 0.3))),
+            Col("S\\&P 0.2", values=(Value("mean"), Value("std")),
+                filters=(("noise", "eq", "saltpepper"), ("level", "level", 0.2))),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_tables.tab_orl()
+    # ------------------------------------------------------------------
+    "tab_orl.tex": {
+        "csv": ["results_ext/orl_accuracy_summary.csv"],
+        "layout": "matrix",
+        "n_labels": 1,                       # cell 0 = method
+        "row_key": "method",                 # "PCA-100$+$LDA-39" -> PCA-100+LDA-39
+        # levels = [("clean",0.0), ("gaussian",0.1), ("gaussian",0.2),
+        #           ("saltpepper",0.1), ("saltpepper",0.2)]; cells f"{mean*100:.1f}"
+        "cols": [
+            Col("Clean", values=(Value("mean"),),
+                filters=(("noise", "eq", "clean"), ("level", "level", 0.0))),
+            Col("G 0.10", values=(Value("mean"),),
+                filters=(("noise", "eq", "gaussian"), ("level", "level", 0.1))),
+            Col("G 0.20", values=(Value("mean"),),
+                filters=(("noise", "eq", "gaussian"), ("level", "level", 0.2))),
+            Col("S\\&P 0.10", values=(Value("mean"),),
+                filters=(("noise", "eq", "saltpepper"), ("level", "level", 0.1))),
+            Col("S\\&P 0.20", values=(Value("mean"),),
+                filters=(("noise", "eq", "saltpepper"), ("level", "level", 0.2))),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_tables.tab_mnist()
+    # ------------------------------------------------------------------
+    "tab_mnist.tex": {
+        "csv": ["results_ext/mnist_accuracy_summary.csv"],
+        "layout": "matrix",
+        "n_labels": 1,                       # cell 0 = method
+        "row_key": "method",
+        # levels = [("clean",0.0), ("gaussian",0.3), ("gaussian",0.5),
+        #           ("saltpepper",0.2), ("saltpepper",0.3)]; cells f"{mean*100:.2f}"
+        "cols": [
+            Col("Clean", values=(Value("mean"),),
+                filters=(("noise", "eq", "clean"), ("level", "level", 0.0))),
+            Col("G 0.3", values=(Value("mean"),),
+                filters=(("noise", "eq", "gaussian"), ("level", "level", 0.3))),
+            Col("G 0.5", values=(Value("mean"),),
+                filters=(("noise", "eq", "gaussian"), ("level", "level", 0.5))),
+            Col("S\\&P 0.2", values=(Value("mean"),),
+                filters=(("noise", "eq", "saltpepper"), ("level", "level", 0.2))),
+            Col("S\\&P 0.3", values=(Value("mean"),),
+                filters=(("noise", "eq", "saltpepper"), ("level", "level", 0.3))),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_tables.tab_shrinkage() -- writes tab_shrinkage.tex and, from the
+    # same per-row frame, results_ext/shrinkage_best.csv (dataset, noise,
+    # level, best_reg, best, default).  The tex prints default*100, best_reg,
+    # best*100 and (best-default)*100; the gain is a derived value.
+    # ------------------------------------------------------------------
+    "tab_shrinkage.tex": {
+        "csv": ["results_ext/shrinkage_best.csv"],
+        "layout": "dataset_condition",       # cell 0 = dataset, cell 1 = condition
+        "n_labels": 2,
+        "groups": {
+            "ORL-faces": {"dataset": "ORL-faces"},
+            "UCI-8x8": {"dataset": "UCI-8x8"},
+        },
+        "conditions": {"clean": ("clean", 0.0),
+                       "gaussian 0.2": ("gaussian", 0.2),
+                       "gaussian 0.3": ("gaussian", 0.3),
+                       "saltpepper 0.2": ("saltpepper", 0.2)},
+        "cols": [
+            Col(r"$\epsilon=10^{-3}$", values=(Value("default", 100.0, 2),)),
+            Col(r"best $\epsilon$", values=(Value("best_reg", 1.0, 0),)),
+            Col("best acc.", values=(Value("best", 100.0, 2),)),
+            Col("gain (pp)", values=(Value("best", 100.0, 1, minus="default"),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_tables.tab_aug_fixed()
+    # ------------------------------------------------------------------
+    "tab_aug_fixed.tex": {
+        "csv": ["results_ext/augmentation_fixed.csv"],
+        "layout": "label_rows",
+        # The header is a \multicolumn block (4 cells), the data rows have 6;
+        # the first column is sigma_train, printed with %g.
+        "header_check": False,
+        "label_rules": [("sigma_train", "level")],
+        "cols": [
+            # for st in [0.0, 0.1, 0.2]: d = df[df.sigma_train == st].set_index("sigma_test")
+            Col("Test 0.1 PCA", values=(Value("pca30_mean"),),
+                filters=(("sigma_test", "level", 0.1),)),
+            Col("Test 0.1 LDA", values=(Value("lda9_mean"),),
+                filters=(("sigma_test", "level", 0.1),)),
+            Col("Test 0.2 PCA", values=(Value("pca30_mean"),),
+                filters=(("sigma_test", "level", 0.2),)),
+            Col("Test 0.2 LDA", values=(Value("lda9_mean"),),
+                filters=(("sigma_test", "level", 0.2),)),
+            # f"... / ..."
+            Col("Test 0.3 PCA / LDA",
+                values=(Value("pca30_mean"), Value("lda9_mean")),
+                filters=(("sigma_test", "level", 0.3),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_tables.tab_mlp()
+    # ------------------------------------------------------------------
+    "tab_mlp.tex": {
+        "csv": ["results_ext/mlp_baseline.csv"],
+        "layout": "label_rows",
+        # The header line ends with "& \\" (5 cells), the data rows have 4.
+        "header_check": False,
+        # agg = df.groupby(["dataset","noise","level","train_noise"])
+        #           .acc_1nn.agg(["mean","std"]); every key is printed.
+        "label_rules": [("dataset", "eq"),
+                        ("noise+level", "split"),
+                        ("train_noise", "level")],
+        "cols": [
+            Col("MLP acc. (\\%)",
+                values=(Value("acc_1nn", agg="mean"),
+                        Value("acc_1nn", agg="std", label="std"))),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # tab_ncm.tex (hand-written layout) on top of ext_revisions.py, which
+    # stores classifier_revision.csv: 10 repeats per (noise, level, method),
+    # one row for level 0.  Printed values are the group means.
+    # ------------------------------------------------------------------
+    "tab_ncm.tex": {
+        "csv": ["results_ext/classifier_revision.csv"],
+        "layout": "label_rows",
+        # The header is a two-line \multicolumn block (4 cells), data rows 11.
+        "header_check": False,
+        "label_rules": [("level", "level")],
+        # \multicolumn section line -> noise.  Level-0 rows are repeated under
+        # four noise names with identical values (verified at run time); the
+        # Clean section pins gaussian.
+        "sections": {
+            "Clean": {"noise": "gaussian", "level~": 0.0, "verify_level0": True},
+            "Gaussian": {"noise": "gaussian"},
+            "Salt-and-pepper": {"noise": "saltpepper"},
+            "Uniform": {"noise": "uniform"},
+            "Dropout": {"noise": "dropout"},
+        },
+        "cols": [
+            # 1-NN block: methods Raw (64D), PCA-30, LDA-9, PCA-30+LDA-9
+            Col("1-NN Raw", values=(Value("acc_1nn", agg="mean"),),
+                filters=(("method", "eq", "Raw (64D)"),)),
+            Col("1-NN PCA-30", values=(Value("acc_1nn", agg="mean"),),
+                filters=(("method", "eq", "PCA-30"),)),
+            Col("1-NN LDA-9", values=(Value("acc_1nn", agg="mean"),),
+                filters=(("method", "eq", "LDA-9"),)),
+            Col("1-NN P+L", values=(Value("acc_1nn", agg="mean"),),
+                filters=(("method", "eq", "PCA-30+LDA-9"),)),
+            # NCM block
+            Col("NCM Raw", values=(Value("acc_ncm", agg="mean"),),
+                filters=(("method", "eq", "Raw (64D)"),)),
+            Col("NCM PCA-30", values=(Value("acc_ncm", agg="mean"),),
+                filters=(("method", "eq", "PCA-30"),)),
+            Col("NCM LDA-9", values=(Value("acc_ncm", agg="mean"),),
+                filters=(("method", "eq", "LDA-9"),)),
+            Col("NCM P+L", values=(Value("acc_ncm", agg="mean"),),
+                filters=(("method", "eq", "PCA-30+LDA-9"),)),
+            # Whitened 1-NN block: only LDA-9 and P+L are printed
+            Col("Wh. 1-NN LDA-9", values=(Value("acc_whitened_1nn", agg="mean"),),
+                filters=(("method", "eq", "LDA-9"),)),
+            Col("Wh. 1-NN P+L", values=(Value("acc_whitened_1nn", agg="mean"),),
+                filters=(("method", "eq", "PCA-30+LDA-9"),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_stats.main()
+    # ------------------------------------------------------------------
+    "tab_stats.tex": {
+        "csv": ["results_ext/stats_tests.csv"],
+        "layout": "label_rows",
+        "label_rules": [("noise", "eq"), ("level", "level")],
+        # main = out[(out.method_a == "PCA-30") & (out.method_b == "LDA-9")]
+        "fixed": [("method_a", "eq", "PCA-30"), ("method_b", "eq", "LDA-9")],
+        "cols": [
+            # f"{r.mean_diff_pp:+.1f}"
+            Col(r"$\Delta$ acc. (pp)", values=(Value("mean_diff_pp", 1.0, 1),)),
+            # "$<$0.001" below 0.001 (an upper bound), else f"{r.p_holm:.3f}"
+            Col(r"$p_{\mathrm{Holm}}$", values=(Value("p_holm", 1.0, 3),)),
+        ],
+    },
+
     # ------------------------------------------------------------------
     # make_extra_tables.sensor()
     # ------------------------------------------------------------------
@@ -289,6 +581,24 @@ TABLE_MAP = {
     },
 
     # ------------------------------------------------------------------
+    # make_extra_tables.noisy_eps() on top of ext_noisy_eps.py
+    # ------------------------------------------------------------------
+    "tab_noisy_eps.tex": {
+        "csv": ["results_ext/noisy_eps.csv"],
+        "layout": "label_rows",
+        # cell 0 = dataset, cell 1 = sigma (printed with %g)
+        "label_rules": [("dataset", "eq"), ("sigma", "level")],
+        "cols": [
+            Col(r"$\epsilon_{\mathrm{clean}}$", values=(Value("eps_clean", 1.0, 0),)),
+            Col(r"$\epsilon_{\mathrm{noisy}}$", values=(Value("eps_noisy", 1.0, 0),)),
+            Col(r"$\epsilon_{\mathrm{oracle}}$", values=(Value("eps_oracle", 1.0, 0),)),
+            Col("acc. clean", values=(Value("acc_clean"),)),
+            Col("acc. noisy", values=(Value("acc_noisy"),)),
+            Col("acc. oracle", values=(Value("acc_oracle"),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
     # tab_tuned.tex has no generator (hand-written).  Only the "LDA CV-tuned"
     # column can be traced, to tuned_lda_summary.csv (aggregated from the
     # ext_tuned_lda.py runs); the other columns have no source in that CSV.
@@ -318,28 +628,35 @@ TABLE_MAP = {
                        "Gaussian 0.5": ("gaussian", 0.5),
                        "S&P 0.2": ("saltpepper", 0.2)},
         "cols": [
-            Col("LDA", unverified="tuned_lda_summary.csv stores only CV-tuned "
-                                  "methods; the plain LDA accuracy is in no mapped CSV"),
+            # The only tuned scan (tuned_lda.csv) and its summary store just
+            # the CV-tuned methods: no CSV holds the plain-LDA column.
+            Col("LDA", unverified="no plain-LDA scan exists: tuned_lda.csv and "
+                                  "tuned_lda_summary.csv store only CV-tuned methods"),
             Col("LDA CV-tuned", values=(Value("mean", 100.0, 2),),
                 filters=(("method", "role", "tuned"),)),
-            Col("PCA ref.", unverified="tuned_lda_summary.csv has no PCA "
-                                       "reference accuracy"),
+            Col("PCA ref.", unverified="no CSV stores a PCA reference column "
+                                       "for the tuned table"),
             Col("gain (pp)", unverified="gain = LDA CV-tuned - LDA; the plain "
-                                        "LDA value has no source in the mapped CSV"),
+                                        "LDA value has no source CSV"),
         ],
     },
 }
 
-# Tables deliberately outside the automated map (hand-written or generated by
-# scripts that are not part of this audit).  They are skipped with a reason.
+# Tables deliberately outside the automated map.  They are skipped with a
+# reason: a skipped table is NOT a success and is never counted as checked.
 SKIP_REASONS = {
-    name: "hand-written table / not in the automated source map"
-    for name in (
-        "tab_clean.tex", "tab_gaussian.tex", "tab_orl.tex", "tab_mnist.tex",
-        "tab_aug_fixed.tex", "tab_augmentation.tex", "tab_cnn.tex", "tab_cv.tex",
-        "tab_decision.tex", "tab_mlp.tex", "tab_ncm.tex", "tab_saltpepper.tex",
-        "tab_shrinkage.tex", "tab_stats.tex", "tab_structured.tex",
-    )
+    "tab_augmentation.tex":
+        "generated by make_tables.augmentation_table() but deliberately "
+        "outside the audited map",
+    "tab_cnn.tex":
+        "CNN baseline table; no table generator in code/ and no automated "
+        "source map",
+    "tab_decision.tex":
+        "decision-rule table; no table generator in code/ and no automated "
+        "source map",
+    "tab_structured.tex":
+        "structured-corruption table; no table generator in code/ and no "
+        "automated source map",
 }
 
 
@@ -371,6 +688,12 @@ def label_text(cell: str) -> str:
     s = re.sub(r"\\[A-Za-z]+", " ", s)
     s = s.replace("{", "").replace("}", "")
     return " ".join(s.split())
+
+
+def multicolumn_text(cell: str) -> str:
+    """Plain text of the content of a \\multicolumn{n}{spec}{...} cell."""
+    m = re.match(r"\\multicolumn\{[^}]*\}\{[^}]*\}", cell)
+    return label_text(cell[m.end():] if m else cell)
 
 
 def numeric_tokens(cell: str):
@@ -499,15 +822,16 @@ def row_context(spec: dict, row: TexRow, state: dict):
     cells = row.cells
 
     if cells and cells[0].startswith(r"\multicolumn"):
-        if layout != "group_header":
+        if layout == "group_header":
+            text = multicolumn_text(cells[0])
+            key = next((k for k in spec["groups"] if k in text), None)
+            if key is None:
+                raise MappingError(f"line {row.line}: group header {text!r} matches no group")
+            state["group"] = spec["groups"][key]
+            return None
+        if layout != "label_rows" or "sections" not in spec:
             # A group header in another layout would silently drop rows: error.
             raise MappingError(f"line {row.line}: unexpected \\multicolumn row")
-        text = label_text(cells[0])
-        key = next((k for k in spec["groups"] if k in text), None)
-        if key is None:
-            raise MappingError(f"line {row.line}: group header {text!r} matches no group")
-        state["group"] = spec["groups"][key]
-        return None
 
     if layout == "matrix":
         label = label_text(cells[0])
@@ -575,6 +899,58 @@ def row_context(spec: dict, row: TexRow, state: dict):
                 "filters": [("dataset", "eq", entry["dataset"]),
                             ("noise", "eq", entry["noise"]),
                             ("level", "level", entry["level"])]}
+
+    if layout == "label_rows":
+        # Generic multi-label layout: every label cell is turned into CSV
+        # filters by an explicit rule, and a \multicolumn line (if the table
+        # has sections) selects the section filters.
+        if cells and cells[0].startswith(r"\multicolumn"):
+            if "sections" not in spec:
+                raise MappingError(f"line {row.line}: unexpected \\multicolumn row")
+            text = multicolumn_text(cells[0])
+            key = next((k for k in spec["sections"] if k == text), None)
+            if key is None:
+                raise MappingError(f"line {row.line}: section {text!r} matches no section")
+            state["section"] = spec["sections"][key]
+            return None
+        filters = []
+        for i, (colname, kind) in enumerate(spec["label_rules"]):
+            text = label_text(cells[i])
+            if kind == "eq":                # label text == CSV value
+                filters.append((colname, "eq", text))
+            elif kind == "level":           # label text is a number
+                try:
+                    level = float(text)
+                except ValueError:
+                    raise MappingError(f"line {row.line}: {text!r} is not a number")
+                filters.append((colname, "level", level))
+            elif kind == "split":           # "gaussian 0.2" -> noise + level
+                parts = text.rsplit(" ", 1)
+                try:
+                    level = float(parts[-1])
+                except (ValueError, IndexError):
+                    raise MappingError(f"line {row.line}: cannot split {text!r} "
+                                       f"into noise and level")
+                filters.append(("noise", "eq", " ".join(parts[:-1])))
+                filters.append(("level", "level", level))
+            else:
+                raise MappingError(f"unknown label rule {kind!r}")
+        section = state.get("section") or {}
+        for k, v in section.items():
+            if k == "verify_level0":
+                continue
+            # "level~" uses the rounded level comparison, plain keys use ==
+            if k.endswith("~"):
+                filters.append((k[:-1], "level", v))
+            else:
+                filters.append((k, "eq", v))
+        filters += list(spec.get("fixed", ()))
+        label = " / ".join(label_text(c) for c in cells[:len(spec["label_rules"])])
+        ctx = {"label": label, "csv": spec["csv"][0], "group": None,
+               "filters": filters}
+        if section.get("verify_level0"):
+            ctx["verify_level0_section"] = True
+        return ctx
 
     if layout == "dataset_condition":
         dataset = label_text(cells[0])
@@ -677,12 +1053,6 @@ def evaluate_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
         chk.unverified(ctx["label"], col.header,
                        "no number printed in the cell ('--' or empty)")
         return
-    if len(tokens) != len(col.values):
-        chk.error(ctx["label"], col.header,
-                  f"{len(tokens)} number(s) printed, the map has "
-                  f"{len(col.values)} value rule(s)")
-        return
-
     try:
         col_filters = resolve_filters(col.filters, ctx)
         df = load_csv(ctx["csv"])
@@ -720,21 +1090,71 @@ def evaluate_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
         chk.error(ctx["label"], col.header, str(exc))
         return
 
-    if len(sub) != 1:
+    if sub.empty:
+        chk.error(ctx["label"], col.header,
+                  f"lookup matched 0 CSV rows: {fmt_filters(filters)}")
+        return
+    if len(sub) != 1 and not all(v.agg for v in col.values):
         chk.error(ctx["label"], col.header,
                   f"lookup matched {len(sub)} CSV rows (need exactly 1): "
                   f"{fmt_filters(filters)}")
         return
 
-    row = sub.iloc[0]
+    # Pair printed numbers with value rules; an optional rule may have no
+    # printed number when its CSV value is NaN (std of a level-0 row).
+    pairs = []
+    ti = 0
+    for value in col.values:
+        if ti < len(tokens):
+            token, upper = tokens[ti]
+            pairs.append((token, upper, value))
+            ti += 1
+        elif value.optional:
+            pairs.append((None, False, value))
+        else:
+            chk.error(ctx["label"], col.header,
+                      f"{len(tokens)} number(s) printed, the map has "
+                      f"{len(col.values)} value rule(s)")
+            return
+    if ti != len(tokens):
+        chk.error(ctx["label"], col.header,
+                  f"{len(tokens)} number(s) printed, the map has "
+                  f"{len(col.values)} value rule(s)")
+        return
+
     ok_all = True
-    for (token, upper), value in zip(tokens, col.values):
-        if value.column not in row.index:
+    for token, upper, value in pairs:
+        if value.column not in sub.columns:
             chk.error(ctx["label"], col.header,
                       f"CSV has no column {value.column!r}")
             ok_all = False
             continue
-        raw = row[value.column]
+        if value.minus and value.minus not in sub.columns:
+            chk.error(ctx["label"], col.header,
+                      f"CSV has no column {value.minus!r}")
+            ok_all = False
+            continue
+        if value.agg == "mean":
+            raw = sub[value.column].mean()
+        elif value.agg == "std":
+            raw = sub[value.column].std()
+        elif value.agg:
+            chk.error(ctx["label"], col.header,
+                      f"unknown aggregation {value.agg!r}")
+            ok_all = False
+            continue
+        else:
+            raw = sub.iloc[0][value.column]
+        if value.minus:
+            raw = raw - sub.iloc[0][value.minus]
+        if token is None:
+            # optional number not printed: the CSV value must be NaN
+            if pd.notna(raw):
+                chk.error(ctx["label"], col.header,
+                          f"CSV value {value.column!r} exists but the table "
+                          f"prints no number")
+                ok_all = False
+            continue
         if pd.isna(raw):
             chk.error(ctx["label"], col.header,
                       f"CSV value {value.column!r} is missing")
@@ -769,15 +1189,53 @@ def verify_level0(chk: TableCheck, ctx: dict):
                  f"({', '.join(sorted(sub['method'].unique()))})")
 
 
+def verify_level0_section(chk: TableCheck, ctx: dict, spec: dict):
+    """Prove that the level-0 rows agree across every noise name.
+
+    classifier_revision.csv repeats the clean result under four noise names
+    (gaussian, saltpepper, uniform, dropout) and the Clean section of
+    tab_ncm.tex pins one of them.  This check proves the others agree for
+    every method and every CSV column the table prints.
+    """
+    df = load_csv(ctx["csv"])
+    sub = df[df["level"].round(2) == 0.0]
+    if sub.empty:
+        chk.error(ctx["label"], "(all)", "no level-0 rows to verify")
+        return
+    columns = []
+    for col in spec["cols"]:
+        for value in col.values:
+            if value.column not in columns:
+                columns.append(value.column)
+    bad = []
+    for method, g in sub.groupby("method"):
+        for column in columns:
+            if column not in g.columns:
+                bad.append(f"{method}/{column}: missing column")
+                continue
+            vals = g[column].dropna()
+            if len(vals) and float(vals.max() - vals.min()) > 1e-9:
+                bad.append(f"{method}/{column}: {vals.min()}..{vals.max()}")
+    if bad:
+        chk.error(ctx["label"], "(all)",
+                  f"level-0 rows disagree across noise names: {bad}")
+    else:
+        chk.note(f"{ctx['label']}: all {len(sub)} level-0 rows agree across "
+                 f"{', '.join(sorted(sub['noise'].unique()))}")
+
+
 def run_table(name: str, spec: dict) -> TableCheck:
     chk = TableCheck(name, spec)
     for rel in spec["csv"]:
         load_csv(rel)                       # fail once, early, if a source is missing
     header, rows = parse_table(TABLES / name)
-    n_labels = spec["n_labels"]
-    if len(header) != n_labels + len(spec["cols"]):
+    n_labels = spec.get("n_labels")
+    if n_labels is None:
+        n_labels = len(spec["label_rules"])
+    n_cells = n_labels + len(spec["cols"])
+    if spec.get("header_check", True) and len(header) != n_cells:
         raise MappingError(f"header has {len(header)} cells, the map describes "
-                           f"{n_labels + len(spec['cols'])}")
+                           f"{n_cells}")
     state = {}
     for row in rows:
         try:
@@ -788,13 +1246,15 @@ def run_table(name: str, spec: dict) -> TableCheck:
         if ctx is None:                     # group header
             continue
         chk.rows_seen += 1
-        if len(row.cells) != len(header):
+        if len(row.cells) != n_cells:
             chk.error(ctx["label"], "(all)",
-                      f"line {row.line}: {len(row.cells)} cells, header has "
-                      f"{len(header)}")
+                      f"line {row.line}: {len(row.cells)} cells, the map "
+                      f"describes {n_cells}")
             continue
         if ctx.get("verify_level0"):
             verify_level0(chk, ctx)
+        if ctx.get("verify_level0_section"):
+            verify_level0_section(chk, ctx, spec)
         for j, col in enumerate(spec["cols"]):
             evaluate_cell(chk, ctx, col, row.cells[n_labels + j])
     return chk
