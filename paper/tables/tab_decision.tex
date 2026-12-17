@@ -1,0 +1,11 @@
+\begin{tabular}{lcccccc}
+\toprule
+Data & $\kappa_{\mathrm{PCA}}$ & $\kappa_{\mathrm{LDA}}$ & \multicolumn{2}{c}{Predicted crossover} & Observed \\
+\cmidrule(lr){4-5}
+ & & & linear & probit & \\
+\midrule
+UCI-8x8 & 7.6 & 14.4 & none & none & PCA at every level \\
+MNIST-28x28 & 1.3 & 2.0 & none & none & PCA at every level \\
+ORL-faces & 1.1 & 4.3 & $\sigma^\star=0.10$ & $\sigma^\star=0.33$ & LDA ahead up to $\sigma=0.5$ \\
+\bottomrule
+\end{tabular}

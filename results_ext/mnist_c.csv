@@ -1,0 +1,61 @@
+corruption,method,acc
+brightness,Raw (784D),0.565
+brightness,PCA-100,0.496
+brightness,LDA-9 (reg=3.0),0.3455
+brightness,PCA-100+LDA-9 (reg=0.3),0.311
+canny_edges,Raw (784D),0.54
+canny_edges,PCA-100,0.4985
+canny_edges,LDA-9 (reg=3.0),0.429
+canny_edges,PCA-100+LDA-9 (reg=0.3),0.4085
+dotted_line,Raw (784D),0.956
+dotted_line,PCA-100,0.9565
+dotted_line,LDA-9 (reg=3.0),0.859
+dotted_line,PCA-100+LDA-9 (reg=0.3),0.851
+fog,Raw (784D),0.638
+fog,PCA-100,0.5435
+fog,LDA-9 (reg=3.0),0.2005
+fog,PCA-100+LDA-9 (reg=0.3),0.235
+glass_blur,Raw (784D),0.8885
+glass_blur,PCA-100,0.8945
+glass_blur,LDA-9 (reg=3.0),0.7875
+glass_blur,PCA-100+LDA-9 (reg=0.3),0.791
+impulse_noise,Raw (784D),0.9475
+impulse_noise,PCA-100,0.9535
+impulse_noise,LDA-9 (reg=3.0),0.8085
+impulse_noise,PCA-100+LDA-9 (reg=0.3),0.817
+motion_blur,Raw (784D),0.824
+motion_blur,PCA-100,0.821
+motion_blur,LDA-9 (reg=3.0),0.6235
+motion_blur,PCA-100+LDA-9 (reg=0.3),0.63
+rotate,Raw (784D),0.8475
+rotate,PCA-100,0.8585
+rotate,LDA-9 (reg=3.0),0.698
+rotate,PCA-100+LDA-9 (reg=0.3),0.6965
+scale,Raw (784D),0.535
+scale,PCA-100,0.572
+scale,LDA-9 (reg=3.0),0.397
+scale,PCA-100+LDA-9 (reg=0.3),0.407
+shear,Raw (784D),0.8895
+shear,PCA-100,0.892
+shear,LDA-9 (reg=3.0),0.7645
+shear,PCA-100+LDA-9 (reg=0.3),0.7525
+shot_noise,Raw (784D),0.935
+shot_noise,PCA-100,0.9435
+shot_noise,LDA-9 (reg=3.0),0.8485
+shot_noise,PCA-100+LDA-9 (reg=0.3),0.8505
+spatter,Raw (784D),0.9425
+spatter,PCA-100,0.941
+spatter,LDA-9 (reg=3.0),0.848
+spatter,PCA-100+LDA-9 (reg=0.3),0.845
+stripe,Raw (784D),0.672
+stripe,PCA-100,0.5915
+stripe,LDA-9 (reg=3.0),0.3755
+stripe,PCA-100+LDA-9 (reg=0.3),0.4125
+translate,Raw (784D),0.1965
+translate,PCA-100,0.2025
+translate,LDA-9 (reg=3.0),0.141
+translate,PCA-100+LDA-9 (reg=0.3),0.139
+zigzag,Raw (784D),0.9505
+zigzag,PCA-100,0.954
+zigzag,LDA-9 (reg=3.0),0.734
+zigzag,PCA-100+LDA-9 (reg=0.3),0.741

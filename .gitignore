@@ -1,0 +1,10 @@
+data_extra/
+__pycache__/
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.zip
+.DS_Store

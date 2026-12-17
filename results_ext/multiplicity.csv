@@ -1,0 +1,47 @@
+family,dataset,comparison,noise,level,p_value,p_holm,q_bh,survives_holm,survives_bh
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.05,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.1,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.15,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.2,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.25,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.3,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.05,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.1,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.15,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.2,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.3,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.1,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.2,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.3,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.4,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.5,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.1,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.2,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.3,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.4,0.001953125,0.041016,0.001953,True,True
+core_uci,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.5,0.001953125,0.041016,0.001953,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.05,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.1,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.15,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.2,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.25,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.3,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.05,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.1,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.15,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.2,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.3,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.1,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.2,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.3,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.4,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),uniform,0.5,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.1,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.2,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.3,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.4,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),dropout,0.5,0.001953125,0.048828,0.002325,True,True
+extended_uci_orl,ORL-faces,PCA-100 vs PCA-100+LDA-39,clean,0.0,0.5,0.625,0.5,False,False
+extended_uci_orl,ORL-faces,PCA-100 vs PCA-100+LDA-39,gaussian,0.1,0.0625,0.25,0.071023,False,False
+extended_uci_orl,ORL-faces,PCA-100 vs PCA-100+LDA-39,gaussian,0.2,0.3125,0.625,0.325521,False,False
+extended_uci_orl,ORL-faces,PCA-100 vs PCA-100+LDA-39,saltpepper,0.2,0.1875,0.5625,0.203804,False,False

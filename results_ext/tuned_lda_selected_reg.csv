@@ -1,0 +1,4 @@
+dataset,reg_raw,reg_pca
+UCI-8x8,1.0,1.0
+ORL-faces,1.0,1.0
+MNIST-28x28,3.0,0.3

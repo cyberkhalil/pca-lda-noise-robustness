@@ -1,0 +1,15 @@
+dataset,comparison,noise,level,mean_diff_pp,ci_lo_pp,ci_hi_pp,cliffs_delta,test,p_value,p_holm
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.05,2.1313,1.9922,2.2871,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.1,2.8492,2.5431,3.1274,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.15,3.9121,3.6839,4.1347,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.2,5.192,4.9583,5.4368,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.25,6.7835,6.4385,7.1731,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),gaussian,0.3,9.2543,8.8091,9.6939,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.05,3.6784,3.133,4.2962,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.1,5.1642,4.6912,5.5815,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.15,7.0729,6.5721,7.5682,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+UCI-8x8,PCA-30 vs LDA-9 (CV-tuned),saltpepper,0.2,8.4307,7.9299,8.926,1.0,Wilcoxon signed-rank (exact),0.001953,0.019531
+ORL-faces,PCA-100 vs PCA-100+LDA-39,clean,0.0,-1.5,-3.5,0.0,-0.36,"Nadeau-Bengio corrected t (df=4, r=1)",0.373901,0.641534
+ORL-faces,PCA-100 vs PCA-100+LDA-39,gaussian,0.1,-1.75,-3.25,-0.4,-0.44,"Nadeau-Bengio corrected t (df=4, r=5)",0.155956,0.623823
+ORL-faces,PCA-100 vs PCA-100+LDA-39,gaussian,0.2,-1.4,-3.05,0.05,-0.36,"Nadeau-Bengio corrected t (df=4, r=5)",0.258073,0.641534
+ORL-faces,PCA-100 vs PCA-100+LDA-39,saltpepper,0.2,-1.75,-3.25,0.1,-0.44,"Nadeau-Bengio corrected t (df=4, r=5)",0.213845,0.641534

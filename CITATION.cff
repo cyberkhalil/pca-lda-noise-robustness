@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the repository or the accompanying paper."
+title: "Robustness of PCA and LDA to Noise in Image Data: Statistical Validation, Cross-Dataset Evidence and Noise-Aware Shrinkage"
+authors:
+  - family-names: Khalil
+    given-names: Mahmoud Waleed
+    orcid: "https://orcid.org/0009-0000-2557-0964"
+  - family-names: Alhanjouri
+    given-names: Mohammed
+type: software
+license: MIT

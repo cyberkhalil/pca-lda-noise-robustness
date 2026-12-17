@@ -1,0 +1,288 @@
+noise,level,repeat,method,acc_1nn
+clean,0.0,0,Raw (784D),0.9605
+clean,0.0,0,PCA-50,0.964
+clean,0.0,0,PCA-100,0.9635
+clean,0.0,0,PCA-200,0.963
+clean,0.0,0,PCA-95% (152),0.961
+clean,0.0,0,LDA-9,0.87
+clean,0.0,0,PCA-100+LDA-9,0.889
+gaussian,0.1,0,Raw (784D),0.9595
+gaussian,0.1,0,PCA-50,0.9625
+gaussian,0.1,0,PCA-100,0.9635
+gaussian,0.1,0,PCA-200,0.961
+gaussian,0.1,0,PCA-95% (152),0.9625
+gaussian,0.1,0,LDA-9,0.584
+gaussian,0.1,0,PCA-100+LDA-9,0.877
+gaussian,0.1,1,Raw (784D),0.9595
+gaussian,0.1,1,PCA-50,0.9605
+gaussian,0.1,1,PCA-100,0.9605
+gaussian,0.1,1,PCA-200,0.9595
+gaussian,0.1,1,PCA-95% (152),0.961
+gaussian,0.1,1,LDA-9,0.5985
+gaussian,0.1,1,PCA-100+LDA-9,0.8825
+gaussian,0.1,2,Raw (784D),0.958
+gaussian,0.1,2,PCA-50,0.962
+gaussian,0.1,2,PCA-100,0.9615
+gaussian,0.1,2,PCA-200,0.962
+gaussian,0.1,2,PCA-95% (152),0.9625
+gaussian,0.1,2,LDA-9,0.586
+gaussian,0.1,2,PCA-100+LDA-9,0.8765
+gaussian,0.1,3,Raw (784D),0.9605
+gaussian,0.1,3,PCA-50,0.963
+gaussian,0.1,3,PCA-100,0.963
+gaussian,0.1,3,PCA-200,0.9625
+gaussian,0.1,3,PCA-95% (152),0.9605
+gaussian,0.1,3,LDA-9,0.5875
+gaussian,0.1,3,PCA-100+LDA-9,0.8785
+gaussian,0.1,4,Raw (784D),0.9595
+gaussian,0.1,4,PCA-50,0.963
+gaussian,0.1,4,PCA-100,0.963
+gaussian,0.1,4,PCA-200,0.9585
+gaussian,0.1,4,PCA-95% (152),0.9585
+gaussian,0.1,4,LDA-9,0.61
+gaussian,0.1,4,PCA-100+LDA-9,0.8815
+gaussian,0.2,0,Raw (784D),0.9575
+gaussian,0.2,0,PCA-50,0.96
+gaussian,0.2,0,PCA-100,0.9625
+gaussian,0.2,0,PCA-200,0.9585
+gaussian,0.2,0,PCA-95% (152),0.958
+gaussian,0.2,0,LDA-9,0.34
+gaussian,0.2,0,PCA-100+LDA-9,0.8425
+gaussian,0.2,1,Raw (784D),0.956
+gaussian,0.2,1,PCA-50,0.9615
+gaussian,0.2,1,PCA-100,0.961
+gaussian,0.2,1,PCA-200,0.957
+gaussian,0.2,1,PCA-95% (152),0.958
+gaussian,0.2,1,LDA-9,0.34
+gaussian,0.2,1,PCA-100+LDA-9,0.8325
+gaussian,0.2,2,Raw (784D),0.955
+gaussian,0.2,2,PCA-50,0.9625
+gaussian,0.2,2,PCA-100,0.964
+gaussian,0.2,2,PCA-200,0.9575
+gaussian,0.2,2,PCA-95% (152),0.9575
+gaussian,0.2,2,LDA-9,0.334
+gaussian,0.2,2,PCA-100+LDA-9,0.836
+gaussian,0.2,3,Raw (784D),0.9555
+gaussian,0.2,3,PCA-50,0.957
+gaussian,0.2,3,PCA-100,0.962
+gaussian,0.2,3,PCA-200,0.9585
+gaussian,0.2,3,PCA-95% (152),0.9585
+gaussian,0.2,3,LDA-9,0.334
+gaussian,0.2,3,PCA-100+LDA-9,0.8345
+gaussian,0.2,4,Raw (784D),0.9535
+gaussian,0.2,4,PCA-50,0.96
+gaussian,0.2,4,PCA-100,0.9605
+gaussian,0.2,4,PCA-200,0.956
+gaussian,0.2,4,PCA-95% (152),0.957
+gaussian,0.2,4,LDA-9,0.3285
+gaussian,0.2,4,PCA-100+LDA-9,0.829
+gaussian,0.3,0,Raw (784D),0.9535
+gaussian,0.3,0,PCA-50,0.953
+gaussian,0.3,0,PCA-100,0.9555
+gaussian,0.3,0,PCA-200,0.954
+gaussian,0.3,0,PCA-95% (152),0.954
+gaussian,0.3,0,LDA-9,0.219
+gaussian,0.3,0,PCA-100+LDA-9,0.771
+gaussian,0.3,1,Raw (784D),0.9495
+gaussian,0.3,1,PCA-50,0.9565
+gaussian,0.3,1,PCA-100,0.9545
+gaussian,0.3,1,PCA-200,0.9505
+gaussian,0.3,1,PCA-95% (152),0.9515
+gaussian,0.3,1,LDA-9,0.232
+gaussian,0.3,1,PCA-100+LDA-9,0.77
+gaussian,0.3,2,Raw (784D),0.9505
+gaussian,0.3,2,PCA-50,0.9595
+gaussian,0.3,2,PCA-100,0.9555
+gaussian,0.3,2,PCA-200,0.9535
+gaussian,0.3,2,PCA-95% (152),0.9535
+gaussian,0.3,2,LDA-9,0.2405
+gaussian,0.3,2,PCA-100+LDA-9,0.761
+gaussian,0.3,3,Raw (784D),0.9435
+gaussian,0.3,3,PCA-50,0.952
+gaussian,0.3,3,PCA-100,0.9565
+gaussian,0.3,3,PCA-200,0.9505
+gaussian,0.3,3,PCA-95% (152),0.954
+gaussian,0.3,3,LDA-9,0.2305
+gaussian,0.3,3,PCA-100+LDA-9,0.768
+gaussian,0.3,4,Raw (784D),0.9525
+gaussian,0.3,4,PCA-50,0.9565
+gaussian,0.3,4,PCA-100,0.957
+gaussian,0.3,4,PCA-200,0.9555
+gaussian,0.3,4,PCA-95% (152),0.959
+gaussian,0.3,4,LDA-9,0.23
+gaussian,0.3,4,PCA-100+LDA-9,0.765
+gaussian,0.4,0,Raw (784D),0.942
+gaussian,0.4,0,PCA-50,0.9415
+gaussian,0.4,0,PCA-100,0.946
+gaussian,0.4,0,PCA-200,0.943
+gaussian,0.4,0,PCA-95% (152),0.9455
+gaussian,0.4,0,LDA-9,0.176
+gaussian,0.4,0,PCA-100+LDA-9,0.6515
+gaussian,0.4,1,Raw (784D),0.946
+gaussian,0.4,1,PCA-50,0.9505
+gaussian,0.4,1,PCA-100,0.9455
+gaussian,0.4,1,PCA-200,0.9475
+gaussian,0.4,1,PCA-95% (152),0.948
+gaussian,0.4,1,LDA-9,0.19
+gaussian,0.4,1,PCA-100+LDA-9,0.675
+gaussian,0.4,2,Raw (784D),0.943
+gaussian,0.4,2,PCA-50,0.9485
+gaussian,0.4,2,PCA-100,0.9525
+gaussian,0.4,2,PCA-200,0.949
+gaussian,0.4,2,PCA-95% (152),0.951
+gaussian,0.4,2,LDA-9,0.188
+gaussian,0.4,2,PCA-100+LDA-9,0.67
+gaussian,0.4,3,Raw (784D),0.949
+gaussian,0.4,3,PCA-50,0.9455
+gaussian,0.4,3,PCA-100,0.947
+gaussian,0.4,3,PCA-200,0.9475
+gaussian,0.4,3,PCA-95% (152),0.9495
+gaussian,0.4,3,LDA-9,0.187
+gaussian,0.4,3,PCA-100+LDA-9,0.6855
+gaussian,0.4,4,Raw (784D),0.941
+gaussian,0.4,4,PCA-50,0.9485
+gaussian,0.4,4,PCA-100,0.945
+gaussian,0.4,4,PCA-200,0.9435
+gaussian,0.4,4,PCA-95% (152),0.9455
+gaussian,0.4,4,LDA-9,0.178
+gaussian,0.4,4,PCA-100+LDA-9,0.651
+gaussian,0.5,0,Raw (784D),0.938
+gaussian,0.5,0,PCA-50,0.9365
+gaussian,0.5,0,PCA-100,0.9405
+gaussian,0.5,0,PCA-200,0.94
+gaussian,0.5,0,PCA-95% (152),0.9415
+gaussian,0.5,0,LDA-9,0.146
+gaussian,0.5,0,PCA-100+LDA-9,0.5675
+gaussian,0.5,1,Raw (784D),0.9375
+gaussian,0.5,1,PCA-50,0.9315
+gaussian,0.5,1,PCA-100,0.943
+gaussian,0.5,1,PCA-200,0.945
+gaussian,0.5,1,PCA-95% (152),0.945
+gaussian,0.5,1,LDA-9,0.1595
+gaussian,0.5,1,PCA-100+LDA-9,0.574
+gaussian,0.5,2,Raw (784D),0.932
+gaussian,0.5,2,PCA-50,0.9265
+gaussian,0.5,2,PCA-100,0.934
+gaussian,0.5,2,PCA-200,0.934
+gaussian,0.5,2,PCA-95% (152),0.9335
+gaussian,0.5,2,LDA-9,0.1605
+gaussian,0.5,2,PCA-100+LDA-9,0.567
+gaussian,0.5,3,Raw (784D),0.9345
+gaussian,0.5,3,PCA-50,0.932
+gaussian,0.5,3,PCA-100,0.936
+gaussian,0.5,3,PCA-200,0.938
+gaussian,0.5,3,PCA-95% (152),0.9355
+gaussian,0.5,3,LDA-9,0.1675
+gaussian,0.5,3,PCA-100+LDA-9,0.569
+gaussian,0.5,4,Raw (784D),0.9315
+gaussian,0.5,4,PCA-50,0.935
+gaussian,0.5,4,PCA-100,0.934
+gaussian,0.5,4,PCA-200,0.937
+gaussian,0.5,4,PCA-95% (152),0.935
+gaussian,0.5,4,LDA-9,0.1515
+gaussian,0.5,4,PCA-100+LDA-9,0.583
+saltpepper,0.1,0,Raw (784D),0.952
+saltpepper,0.1,0,PCA-50,0.958
+saltpepper,0.1,0,PCA-100,0.956
+saltpepper,0.1,0,PCA-200,0.9555
+saltpepper,0.1,0,PCA-95% (152),0.956
+saltpepper,0.1,0,LDA-9,0.3615
+saltpepper,0.1,0,PCA-100+LDA-9,0.8445
+saltpepper,0.1,1,Raw (784D),0.9525
+saltpepper,0.1,1,PCA-50,0.9575
+saltpepper,0.1,1,PCA-100,0.9535
+saltpepper,0.1,1,PCA-200,0.9525
+saltpepper,0.1,1,PCA-95% (152),0.9565
+saltpepper,0.1,1,LDA-9,0.3665
+saltpepper,0.1,1,PCA-100+LDA-9,0.836
+saltpepper,0.1,2,Raw (784D),0.951
+saltpepper,0.1,2,PCA-50,0.957
+saltpepper,0.1,2,PCA-100,0.956
+saltpepper,0.1,2,PCA-200,0.956
+saltpepper,0.1,2,PCA-95% (152),0.955
+saltpepper,0.1,2,LDA-9,0.3425
+saltpepper,0.1,2,PCA-100+LDA-9,0.844
+saltpepper,0.1,3,Raw (784D),0.951
+saltpepper,0.1,3,PCA-50,0.9565
+saltpepper,0.1,3,PCA-100,0.955
+saltpepper,0.1,3,PCA-200,0.953
+saltpepper,0.1,3,PCA-95% (152),0.954
+saltpepper,0.1,3,LDA-9,0.3465
+saltpepper,0.1,3,PCA-100+LDA-9,0.8365
+saltpepper,0.1,4,Raw (784D),0.953
+saltpepper,0.1,4,PCA-50,0.9575
+saltpepper,0.1,4,PCA-100,0.9585
+saltpepper,0.1,4,PCA-200,0.9555
+saltpepper,0.1,4,PCA-95% (152),0.9545
+saltpepper,0.1,4,LDA-9,0.356
+saltpepper,0.1,4,PCA-100+LDA-9,0.847
+saltpepper,0.2,0,Raw (784D),0.9455
+saltpepper,0.2,0,PCA-50,0.95
+saltpepper,0.2,0,PCA-100,0.9495
+saltpepper,0.2,0,PCA-200,0.9485
+saltpepper,0.2,0,PCA-95% (152),0.95
+saltpepper,0.2,0,LDA-9,0.2315
+saltpepper,0.2,0,PCA-100+LDA-9,0.745
+saltpepper,0.2,1,Raw (784D),0.949
+saltpepper,0.2,1,PCA-50,0.955
+saltpepper,0.2,1,PCA-100,0.9545
+saltpepper,0.2,1,PCA-200,0.9505
+saltpepper,0.2,1,PCA-95% (152),0.95
+saltpepper,0.2,1,LDA-9,0.2255
+saltpepper,0.2,1,PCA-100+LDA-9,0.759
+saltpepper,0.2,2,Raw (784D),0.9535
+saltpepper,0.2,2,PCA-50,0.9565
+saltpepper,0.2,2,PCA-100,0.957
+saltpepper,0.2,2,PCA-200,0.9525
+saltpepper,0.2,2,PCA-95% (152),0.955
+saltpepper,0.2,2,LDA-9,0.234
+saltpepper,0.2,2,PCA-100+LDA-9,0.7575
+saltpepper,0.2,3,Raw (784D),0.9425
+saltpepper,0.2,3,PCA-50,0.9505
+saltpepper,0.2,3,PCA-100,0.949
+saltpepper,0.2,3,PCA-200,0.9425
+saltpepper,0.2,3,PCA-95% (152),0.945
+saltpepper,0.2,3,LDA-9,0.231
+saltpepper,0.2,3,PCA-100+LDA-9,0.7405
+saltpepper,0.2,4,Raw (784D),0.9455
+saltpepper,0.2,4,PCA-50,0.9515
+saltpepper,0.2,4,PCA-100,0.954
+saltpepper,0.2,4,PCA-200,0.9545
+saltpepper,0.2,4,PCA-95% (152),0.954
+saltpepper,0.2,4,LDA-9,0.2335
+saltpepper,0.2,4,PCA-100+LDA-9,0.765
+saltpepper,0.3,0,Raw (784D),0.9355
+saltpepper,0.3,0,PCA-50,0.9355
+saltpepper,0.3,0,PCA-100,0.9405
+saltpepper,0.3,0,PCA-200,0.939
+saltpepper,0.3,0,PCA-95% (152),0.939
+saltpepper,0.3,0,LDA-9,0.1765
+saltpepper,0.3,0,PCA-100+LDA-9,0.628
+saltpepper,0.3,1,Raw (784D),0.9395
+saltpepper,0.3,1,PCA-50,0.9405
+saltpepper,0.3,1,PCA-100,0.94
+saltpepper,0.3,1,PCA-200,0.94
+saltpepper,0.3,1,PCA-95% (152),0.9395
+saltpepper,0.3,1,LDA-9,0.1695
+saltpepper,0.3,1,PCA-100+LDA-9,0.6275
+saltpepper,0.3,2,Raw (784D),0.9335
+saltpepper,0.3,2,PCA-50,0.932
+saltpepper,0.3,2,PCA-100,0.934
+saltpepper,0.3,2,PCA-200,0.937
+saltpepper,0.3,2,PCA-95% (152),0.937
+saltpepper,0.3,2,LDA-9,0.1735
+saltpepper,0.3,2,PCA-100+LDA-9,0.6355
+saltpepper,0.3,3,Raw (784D),0.9355
+saltpepper,0.3,3,PCA-50,0.9325
+saltpepper,0.3,3,PCA-100,0.937
+saltpepper,0.3,3,PCA-200,0.9365
+saltpepper,0.3,3,PCA-95% (152),0.9345
+saltpepper,0.3,3,LDA-9,0.1795
+saltpepper,0.3,3,PCA-100+LDA-9,0.6455
+saltpepper,0.3,4,Raw (784D),0.935
+saltpepper,0.3,4,PCA-50,0.931
+saltpepper,0.3,4,PCA-100,0.935
+saltpepper,0.3,4,PCA-200,0.938
+saltpepper,0.3,4,PCA-95% (152),0.938
+saltpepper,0.3,4,LDA-9,0.1765
+saltpepper,0.3,4,PCA-100+LDA-9,0.655
