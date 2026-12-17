@@ -4,6 +4,8 @@ Code and results for the manuscript *Robustness of PCA and LDA to Noise in Image
 
 The study compares principal component analysis (PCA) and linear discriminant analysis (LDA) as noise-robust subspace projections on seven image datasets (UCI 8x8 digits, MNIST, ORL and Yale faces, USPS, Fashion-MNIST and SVHN), the MNIST-C benchmark and a Poisson-Gaussian sensor model, with paired repeated noise realisations, exact Wilcoxon tests with Holm/BH correction, bootstrap confidence intervals, five-fold cross-validation, a shrinkage study and neural and kernel baselines.
 
+Archived version with DOI: [10.5281/zenodo.25342272](https://doi.org/10.5281/zenodo.25342272) (v1.0.0; concept DOI [10.5281/zenodo.25342271](https://doi.org/10.5281/zenodo.25342271) for all versions).
+
 ## Repository layout
 
 | Path | Contents |
