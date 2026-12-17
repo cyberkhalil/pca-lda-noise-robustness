@@ -12,6 +12,8 @@ PAPER = Path(__file__).resolve().parents[1] / "paper"
 src = (PAPER / "main.tex").read_text()
 
 abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src, re.S).group(1).strip()
+# carry every theorem environment declared in the IEEE preamble over to Elsevier
+theorems = "\n".join(re.findall(r"^\\newtheorem\{.*$", src, re.M))
 body = src[src.index(r"\section{Introduction}"):src.index(r"\bibliographystyle")]
 body = body.replace(r"[width=\columnwidth]", r"[width=0.55\textwidth]")
 body = body.replace(r"\resizebox{\columnwidth}{!}",
@@ -34,7 +36,7 @@ TEMPLATE = r"""\documentclass[preprint,12pt,number]{elsarticle}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{amsthm}
-\newtheorem{proposition}{Proposition}
+@THEOREMS@
 
 \graphicspath{{figures/}}
 \journal{Pattern Recognition}
@@ -70,6 +72,8 @@ PCA \sep LDA \sep robustness \sep image noise \sep digit recognition \sep face r
 \end{document}
 """
 
-out = TEMPLATE.replace("@ABSTRACT@", abstract).replace("@BODY@", body)
+out = (TEMPLATE.replace("@ABSTRACT@", abstract)
+       .replace("@BODY@", body)
+       .replace("@THEOREMS@", theorems))
 (PAPER / "main_elsevier.tex").write_text(out)
 print("wrote", PAPER / "main_elsevier.tex", len(out), "chars")

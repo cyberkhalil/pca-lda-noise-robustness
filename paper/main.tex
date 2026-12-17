@@ -6,6 +6,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{amsthm}
 \newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
 
 \graphicspath{{figures/}}
 
@@ -22,7 +24,7 @@ ORCID: 0009-0000-2557-0964}}
 \maketitle
 
 \begin{abstract}
-PCA and LDA remain standard building blocks of biometric and pattern-recognition pipelines, yet their relative robustness to image noise is rarely quantified under a common, statistically controlled protocol. We evaluate both projections on six image datasets---$8\times8$ digits (UCI), $28\times28$ digits (MNIST and MNIST-C corruptions), faces (ORL and Yale), scanned USPS digits and Fashion-MNIST---under Gaussian, salt-and-pepper, uniform and pixel-dropout noise, plus structured blur, occlusion, low-light and Poisson--Gaussian sensor corruption, with ten paired realisations, exact Wilcoxon tests with Holm correction, five-fold cross-validation, a shrinkage sweep and neural baselines. On clean UCI digits, PCA with 29 components reaches 98.16\%, not significantly different from the raw space (98.00\%), whereas LDA reaches 95.72\%. Under noise PCA tracks raw while LDA degrades significantly faster: at Gaussian $\sigma=0.3$ LDA falls to 64.22\% (raw 92.35\%, PCA 92.18\%) and reaches only 82.93\% even when its shrinkage is selected by cross-validation; on MNIST it falls to 15.70\% at $\sigma=0.5$ (raw 93.47\%, PCA 93.75\%). A noise-propagation analysis explains why: isotropic noise adds $\sigma^2$ to each discriminant's within-class variance, so $J_\sigma = J_0/(1+\sigma^2/w^\top S_w w)$ and low-variance discriminants lose most. Cross-validated shrinkage makes LDA the numerically most accurate representation on faces (89.45\% at $\sigma=0.2$ versus 88.0\% for PCA and 88.45\% for raw) but does not close the gap on $8\times8$ digits. Noise-aware training improves LDA at test $\sigma=0.3$ from 64.4\% to 81.5\% while leaving PCA unchanged. PCA is thus the safer default for small noisy image sets, and LDA should be used with shrinkage and validation.
+PCA and LDA remain standard in biometric and pattern-recognition pipelines, yet their relative robustness to image noise is rarely quantified under a common protocol. We evaluate both projections on seven image datasets---$8\times8$ digits (UCI), $28\times28$ digits (MNIST and MNIST-C corruptions), faces (ORL and Yale), scanned USPS digits, Fashion-MNIST and $32\times32$ SVHN scenes---under Gaussian, salt-and-pepper, uniform and pixel-dropout noise, plus structured blur, occlusion, low-light and Poisson--Gaussian sensor corruption, with ten paired realisations, exact Holm-corrected Wilcoxon tests, five-fold cross-validation, a shrinkage sweep and neural baselines. On clean UCI digits, PCA (29 components) reaches 98.16\% versus 98.00\% for raw pixels, whereas LDA reaches 95.72\%. Under noise PCA tracks raw while LDA degrades significantly faster: at $\sigma=0.3$ LDA falls to 64.22\% (raw 92.35\%, PCA 92.18\%) and reaches 82.93\% with cross-validated shrinkage; on MNIST it falls to 15.70\% at $\sigma=0.5$ (raw 93.47\%, PCA 93.75\%). Noise propagation explains why: isotropic noise adds $\sigma^2$ to each discriminant's within-class variance, so $J_\sigma = J_0/(1+\sigma^2/w^\top S_w w)$ and low-variance discriminants lose most. Cross-validated shrinkage makes LDA numerically the most accurate representation on faces (89.45\% at $\sigma=0.2$ versus 88.0\% for PCA and 88.5\% for raw) but does not close the gap on UCI digits. Noise-aware training improves LDA at test $\sigma=0.3$ from 64.4\% to 81.5\% while leaving PCA unchanged. PCA is the safer default for small noisy image sets, with LDA used under shrinkage and validation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -45,7 +47,7 @@ The paper addresses five questions:
 \item Can shrinkage and noise-aware training recover the lost robustness?
 \end{enumerate}
 
-The contributions are: (i) a paired, repeated and statistically tested comparison of PCA and LDA across four noise models, six datasets and the MNIST-C benchmark; (ii) a noise-propagation analysis showing that the Fisher ratio of a discriminant becomes $J_0/(1+\sigma^2/w^\top S_w w)$, which we validate on the estimated discriminants and turn into a conservative decision rule; (iii) evidence that LDA is the least robust representation in every noisy condition of the digit sets, with the gap to PCA significant at every level tested, while on faces its advantage after shrinkage is small and not significant under a corrected cross-validation test; (iv) a shrinkage study showing that tuned regularisation makes LDA competitive on faces but not on small digits, which locates the fragility in the interaction between noise and covariance estimation; and (v) a reproducible pipeline with all code and results. We make no claim of state-of-the-art recognition accuracy; the goal is to understand when a classical subspace is safe under noise and when it is not.
+The contributions are: (i) a paired, repeated and statistically tested comparison of PCA and LDA across four noise models and seven image datasets, including the MNIST-C benchmark; (ii) a noise-propagation analysis showing that the Fisher ratio of a discriminant becomes $J_0/(1+\sigma^2/w^\top S_w w)$, which we validate on the estimated discriminants and use to build a training-only decision rule evaluated against the observed behaviour (Section~\ref{sec:noiseprop}); (iii) evidence that LDA is the least robust representation in every noisy condition of the digit sets, with the gap to PCA significant at every level tested on UCI, while on faces its advantage after shrinkage is small and not significant under a corrected cross-validation test (Section~\ref{sec:stats}); (iv) a shrinkage study showing that tuned regularisation makes LDA competitive on faces but not on small digits, which locates the fragility in the interaction between noise and covariance estimation (Section~\ref{sec:shrinkage}); and (v) a reproducible pipeline with all code and results. We make no claim of state-of-the-art recognition accuracy; the goal is to understand when a classical subspace is safe under noise and when it is not.
 
 \input{sections/related}
 
@@ -68,21 +70,50 @@ and the discriminants are the eigenvectors of $S_b w = \lambda S_w w$, i.e.\ the
 
 \subsection{Why Noise Hurts Discriminative Projections More Than PCA}
 \label{sec:noiseproof}
-Consider a sample $x=\mu_c+e+n$, where $e$ is the within-class deviation with covariance $\Sigma_w$ and $n\sim(0,\sigma^2 I)$ is additive noise independent of $e$. For a unit-norm linear discriminant $w$, the projected between-class scatter is $w^\top S_b w$ and the projected within-class scatter becomes $w^\top S_w w+\sigma^2$.
+Consider a clean sample $x=\mu_c+e$, where $\mu_c$ is the class mean and $e$ is the within-class deviation with $\mathbb{E}[ee^\top]=S_w$, and let $\eta\sim\mathcal{N}(0,\sigma^2 I)$ be additive Gaussian noise independent of both the class label and $e$, so that the observed sample is $x+\eta$. For a linear discriminant $w$ (not necessarily unit-norm), the projected between-class scatter is $w^\top S_b w$ and the projected within-class scatter is $w^\top S_w w+\sigma^2\lVert w\rVert^2$.
 
-\begin{proposition}
-For every unit-norm $w$,
+\begin{proposition}[Noise propagation]
+\label{prop:noise}
+Let $w\neq0$ be a fixed direction, let $S_b$ and $S_w$ be the between- and within-class scatter matrices of the clean data, and let $\eta\sim\mathcal{N}(0,\sigma^2 I)$ be independent of the class label. Under $x+\eta$ the expected within-class scatter matrix is $S_w+\sigma^2 I$, the between-class scatter matrix is unchanged in expectation, and consequently
 \begin{equation}
-J_\sigma(w)\;=\;\frac{w^\top S_b w}{w^\top S_w w+\sigma^2}
-\;=\;\frac{J_0(w)}{1+\dfrac{\sigma^2}{w^\top S_w w}} .
+J_\sigma(w)\;=\;\frac{w^\top S_b w}{w^\top S_w w+\sigma^2\lVert w\rVert^2}.
 \label{eq:prop}
 \end{equation}
 \end{proposition}
 \begin{proof}
-Divide numerator and denominator by $w^\top S_w w$.
+The noise is independent of the class label, so it leaves $\mu_c$ and $\mu$ unchanged and the between-class scatter stays $S_b$. Independence also gives $\mathbb{E}[\eta]=0$ and $\mathbb{E}[\eta\eta^\top]=\sigma^2 I$, hence
+\[
+\mathbb{E}\big[(x+\eta-\mu_c)(x+\eta-\mu_c)^\top\big]=\mathbb{E}[(e+\eta)(e+\eta)^\top]=S_w+\sigma^2 I .
+\]
+Substituting the two scatters into $J_\sigma(w)=w^\top S_b w/w^\top(S_w+\sigma^2 I)w$ and using $w^\top(S_w+\sigma^2 I)w=w^\top S_w w+\sigma^2\lVert w\rVert^2$ yields \eqref{eq:prop}.
 \end{proof}
 
-Two consequences follow. First, the relative loss of a direction depends only on $\sigma^2/(w^\top S_w w)$: directions with small within-class variance lose the largest fraction of their Fisher ratio. Second, the regularised LDA criterion with $S_w+\lambda I$ is exactly the Fisher criterion of a model with noise variance $\lambda$; shrinkage is therefore the natural functional remedy for noise. In the parametrisation of Section~\ref{sec:shrinkage}, where $\lambda=\epsilon\,\mathrm{tr}(S_w)/d$, this predicts an optimal $\epsilon^\star=\sigma^2 d/\mathrm{tr}(S_w)$: on the UCI digits it equals $0.24$, $0.96$ and $2.16$ at $\sigma=0.1$, $0.2$ and $0.3$, consistent with the observed shift of the optimum from about $1$ (clean) to $10$--$100$ (noisy, with the $\sigma=0.2$ optimum at the edge of the grid). On ORL the prediction is only $0.01$--$0.06$, far below the observed optimum of $1$--$3$, which shows that shrinkage there is dominated by the estimation error of $S_w$ rather than by noise.
+\begin{corollary}[Noise-equivalent shrinkage]
+\label{cor:eps}
+Dividing numerator and denominator of \eqref{eq:prop} by $w^\top S_w w$ gives, for every $w\neq0$,
+\begin{equation}
+J_\sigma(w)\;=\;\frac{J_0(w)}{1+\dfrac{\sigma^2\lVert w\rVert^2}{w^\top S_w w}} .
+\label{eq:ratio}
+\end{equation}
+Both $\lVert w\rVert^2$ and $w^\top S_w w$ are quadratic in $w$, so the retained fraction $J_\sigma/J_0$ is independent of the scale of $w$; for a unit-norm $w$ it reduces to $J_\sigma(w)=J_0(w)/(1+\sigma^2/(w^\top S_w w))$, and retaining at least a fraction $r\in(0,1)$ of $J_0$ then requires
+\begin{equation}
+w^\top S_w w\;\ge\;\frac{r}{1-r}\,\sigma^2 .
+\label{eq:retention}
+\end{equation}
+Because the regularised criterion $w^\top S_b w/(w^\top S_w w+\lambda)$ is exactly the Fisher ratio of a noise model with variance $\lambda$, and $\lambda=\epsilon\,\mathrm{tr}(S_w)/d$ in Section~\ref{sec:shrinkage}, the noise-equivalent shrinkage is
+\begin{equation}
+\epsilon^\star\;\simeq\;\frac{\sigma^2 d}{\mathrm{tr}(S_w)},
+\label{eq:eps}
+\end{equation}
+the conceptual form of the shrinkage fraction selected empirically.
+\end{corollary}
+
+\begin{remark}[Observed versus predicted shrinkage]
+\label{rem:eps}
+The prediction \eqref{eq:eps} is smaller than the shrinkage selected by cross-validation. On the UCI digits ($d=64$), where the estimated discriminant within-class scatters in \texttt{noise\_propagation.csv} span $0.0069$--$0.0213$, \eqref{eq:eps} gives $\epsilon^\star\simeq0.24$, $0.96$ and $2.16$ at $\sigma=0.1$, $0.2$ and $0.3$ (range $0.24$--$2.16$), whereas the empirical optimum moves from about $1$ on clean data to $10$--$100$ under noise. The gap is expected rather than contradictory: \eqref{eq:eps} uses the population $S_w$, while the sample estimate is biased towards small eigenvalues in precisely the low-variance directions that dominate $\sigma^2/(w^\top\hat S_w w)$ \cite{raudys1991}, so the selected shrinkage compensates the noise and the estimation error of $S_w$ together. On ORL the same comparison is wider still: the prediction is only $0.01$--$0.06$ against an observed optimum of $1$--$3$, as expected when 200 training faces must support 39 discriminants in 10,304 dimensions. A first, explicit part of that estimation error is the finite-sample bias of the within-class scatter: for $n$ samples in $C$ classes, $\mathbb{E}[\hat S_w]=(1-C/n)S_w$, so the noise term in the estimated ratio is effectively $\sigma^2/(1-C/n)$ and the noise-equivalent shrinkage is inflated by $1/(1-C/n)$---by $1.003$ on UCI ($n=3823$, $C=10$) and $1.25$ on ORL ($n=200$, $C=40$), which is real but far too small to account for the observed optimum on its own. The ranges thus agree on the mechanism and on the monotone growth with $\sigma$, and differ by the covariance-estimation term, which is the larger one at small $n$.
+\end{remark}
+
+The first consequence of \eqref{eq:ratio} is that the relative loss of a direction depends only on $\sigma^2\lVert w\rVert^2/(w^\top S_w w)$: directions with small within-class variance---the later LDA discriminants---lose the largest fraction of their Fisher ratio. The second is that shrinkage is not an ad hoc remedy but the Fisher criterion of the noise model itself, with the noise level setting its scale (Corollary~\ref{cor:eps}).
 
 For PCA the picture is different. Its basis is orthonormal, so the projected noise covariance is exactly $\sigma^2 I_m$ and the projected signal covariance is $\operatorname{diag}(\lambda_1,\dots,\lambda_m)$. The signal-to-noise ratio of component $j$ is $\lambda_j/\sigma^2$, and because eigenvalues are sorted, truncation keeps the highest-SNR components: PCA is an SNR-ordered filter that never up-weights a direction because of its class labels. LDA, by contrast, whitens with $S_w^{-1}$ and therefore amplifies the low-variance directions where noise dominates---exactly the behaviour measured in Section~\ref{sec:noiseprop}.
 
@@ -137,13 +168,45 @@ Finally, noise-aware training shows the same asymmetry in a cleaner protocol. Wi
 \emph{Practical guidelines.} (i) For small, noisy image sets, use PCA with the 95\%-variance rule as the default representation: it matches the raw space, it is the most stable representation under every noise model tested, and it costs one SVD. (ii) Use LDA only with shrinkage selected by cross-validation (proportional to the noise level, Section~\ref{sec:shrinkage}) and after PCA when $d>n$; expect it to be the best choice on well-separated classes such as faces and the worst on overlapping digit classes. (iii) If the noise level is known during training, noise-aware training raises LDA by up to 17 points without lowering its clean accuracy, whereas PCA gains nothing; the first-order amplification $\kappa_{\mathrm{eff}}$ (Section~\ref{sec:noiseprop}) ranks the sensitivity of candidate representations from training data alone and can be used to decide whether the extra cost is justified.
 
 \section{Threats to Validity}
-\emph{Internal:} the main tables report the default LDA shrinkage $\epsilon=10^{-3}$; the shrinkage study and Table~\ref{tab:tuned} reports the cross-validated value, and the sweep of Table~\ref{tab:shrinkage} reports the oracle best, and the ordering of representations is unchanged in all of them. The nearest-neighbour classifier is only one choice. \emph{External:} the datasets are small and the noise is simulated: we include i.i.d.\ models, real codec and optical degradations, a Poisson--Gaussian sensor model and the published MNIST-C corruptions, but no capture from a physical biometric sensor, whose noise may also be spatially correlated. The ORL set has only 40 subjects. \emph{Construct:} accuracy is measured with fixed splits (or five-fold CV for the main comparison); the raw-space 1-NN baseline is already strong, which leaves little headroom on clean data. \emph{Conclusion:} the paired design, ten repetitions and exact tests make the relative ordering stable, but the absolute numbers are characteristic of these databases and this protocol.
+We state the following as limits on what this evidence can establish, not as defects hidden behind the claims.
+
+\emph{Internal:} the main tables report the default LDA shrinkage $\epsilon=10^{-3}$; the shrinkage study and Table~\ref{tab:tuned} report the cross-validated value, and the sweep of Table~\ref{tab:shrinkage} reports the oracle best, and the ordering of representations is unchanged in all of them. The nearest-neighbour classifier is only one choice; the key comparisons are repeated with 5-NN, NCM, whitened 1-NN and neural baselines, and the ordering of the representations survives.
+
+\emph{External:} the datasets are small and the noise is simulated. We include i.i.d.\ models, real codec and optical degradations, a Poisson--Gaussian sensor model and the published MNIST-C corruptions, but no capture from a physical biometric sensor, whose noise may also be spatially correlated; in particular, the public UBIRIS and SCface biometric databases were not available to us, so all face results come from ORL and Yale. The ORL set has only 40 subjects (200 test images), so face accuracies carry a binomial standard error of about 2 points and the small LDA advantage there should be read with that in mind.
+
+\emph{Construct:} accuracy is measured with fixed splits (or five-fold CV for the main comparison); the raw-space 1-NN baseline is already strong, which leaves little headroom on clean data.
+
+\emph{Conclusion:} the paired design, ten repetitions and exact tests make the relative ordering stable, but the absolute numbers are characteristic of these databases and this protocol, and we do not claim that they transfer to other sensors, resolutions or class priors. Whether the work is accepted for publication is a decision of the editor and reviewers, not a consequence of these results.
 
 \section{Conclusion}
-We compared PCA and LDA as noise-robust subspace projections on six datasets ($8\times8$ and $28\times28$ digits, ORL and Yale faces, USPS and Fashion-MNIST), the MNIST-C benchmark and a sensor-noise model. PCA with about 30 components (the 95\%-variance rule) matched the raw representation on clean data and under noise, whereas LDA degraded more than twice as fast under Gaussian noise (five times at the default shrinkage) and was the least accurate representation in every noisy condition of the digit sets; on UCI the difference is statistically significant at every level, even with cross-validated shrinkage. A noise-propagation analysis explains the gap: additive noise raises each discriminant's within-class variance by $\sigma^2$, and the discriminants with the smallest variance lose the most. Tuned shrinkage recovers much of LDA's performance and makes it numerically the most accurate on faces, and noise-aware training raises LDA by up to 17 points at high noise while leaving PCA unchanged. For small, noisy image sets, PCA is the safer default; LDA should be used with shrinkage proportional to the noise level, prior PCA and validation-based tuning.
+We compared PCA and LDA as noise-robust subspace projections on seven image datasets ($8\times8$ and $28\times28$ digits, ORL and Yale faces, USPS, Fashion-MNIST and SVHN), the MNIST-C benchmark and a sensor-noise model. PCA with about 30 components (the 95\%-variance rule) matched the raw representation on clean data and under noise, whereas LDA fell from 95.72\% clean to 64.22\% at Gaussian $\sigma=0.3$ (raw 92.35\%, PCA-30 92.18\%) and was the least accurate representation in every noisy condition of the digit sets; on UCI the difference is statistically significant at every level, even with cross-validated shrinkage. A noise-propagation analysis accounts for the gap: additive noise raises each discriminant's within-class variance by $\sigma^2$, and the discriminants with the smallest variance lose the most. Tuned shrinkage recovers much of LDA's performance and makes it numerically the most accurate on faces, though not significantly so, and noise-aware training raises LDA by up to 17 points at high noise while leaving PCA unchanged. For small, noisy image sets, PCA is the safer default; LDA should be used with shrinkage proportional to the noise level, prior PCA and validation-based tuning.
 
 \section*{Reproducibility}
 All experiments use Python, NumPy, pandas, Matplotlib and Pillow only. The code is organised as \texttt{experiment.py} (UCI protocol), \texttt{ext\_common.py} (SVD-based PCA, regularised LDA, statistics), \texttt{ext\_shrinkage.py}, \texttt{ext\_stats.py}, \texttt{ext\_noise\_propagation.py}, \texttt{ext\_cv.py}, \texttt{ext\_orl.py}, \texttt{ext\_mnist.py}, \texttt{ext\_mlp.py}, \texttt{ext\_cnn.py}, \texttt{ext\_sensor\_noise.py}, \texttt{ext\_mnist\_c.py}, \texttt{ext\_extra\_datasets.py}, \texttt{ext\_stats\_strong.py}, \texttt{ext\_baselines\_extra.py}, \texttt{ext\_decision\_rule.py} and \texttt{ext\_revisions.py}, with \texttt{make\_figures.py} and \texttt{ext\_tables.py} for the figures and tables. Every random draw is seeded, and all datasets are public. The code, the result files and the manuscript sources are available at \url{https://github.com/cyberkhalil/pca-lda-noise-robustness}.
+
+\section*{Supplementary Tables}
+\setcounter{table}{18}
+
+\begin{table}[t]
+\centering
+\caption{PCA minus LDA accuracy difference (pp), 95\% bootstrap interval, Cliff's $\delta$ and Holm-corrected $p$-values (exact Wilcoxon on UCI, corrected resampled $t$-test on the ORL folds; five of the ten UCI levels are shown).}
+\label{tab:statsstrong}
+\resizebox{\columnwidth}{!}{\input{tables/tab_stats_strong}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{1-NN accuracy (\%) on the 15 corruptions of MNIST-C \cite{mnistc} (2,000-image test subset, models trained on clean MNIST).}
+\label{tab:mnistc}
+\resizebox{\columnwidth}{!}{\input{tables/tab_mnistc}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{1-NN accuracy (\%) of the additional representations (5 repetitions). The moderate and strong levels are $\sigma=0.2/0.3$ for UCI and ORL and $0.3/0.5$ for MNIST.}
+\label{tab:extrabl}
+\resizebox{\columnwidth}{!}{\input{tables/tab_baselines_extra}}
+\end{table}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

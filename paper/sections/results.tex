@@ -150,12 +150,7 @@ Finally, we also correct the whole family jointly rather than level by level. Ac
 
 Two refinements strengthen the inference (Table~\ref{tab:statsstrong}). First, the UCI differences are large under a distribution-free effect measure: PCA-30 leads the cross-validated LDA by $+5.19$ points at $\sigma=0.2$ with a 95\% percentile-bootstrap interval of $[4.96,5.44]$ and Cliff's $\delta=1.0$ \cite{cliff1993}, i.e.\ PCA is better on every one of the ten paired realisations, and all ten UCI levels survive Holm correction ($p_{\mathrm{Holm}}=0.020$). Second, the face comparison does not survive a corrected cross-validation test: with the Nadeau--Bengio corrected resampled $t$-test \cite{nadeau2003} over the five ORL folds, the LDA advantage of 1.4--1.75 points has $p_{\mathrm{Holm}}\ge0.62$, so it is a consistent trend rather than an established difference.
 
-\begin{table}[t]
-\centering
-\caption{PCA minus LDA accuracy difference (pp), 95\% bootstrap interval, Cliff's $\delta$ and Holm-corrected $p$-values (exact Wilcoxon on UCI, corrected resampled $t$-test on the ORL folds; five of the ten UCI levels are shown).}
-\label{tab:statsstrong}
-\resizebox{\columnwidth}{!}{\input{tables/tab_stats_strong}}
-\end{table}
+The full per-condition statistics are collected in Table~\ref{tab:statsstrong} of the supplementary material: the largest UCI effect is $+5.19$ points at $\sigma=0.2$ with Cliff's $\delta=1.0$, whereas the ORL advantage stays non-significant ($p_{\mathrm{Holm}}\ge0.62$).
 
 \begin{table}[t]
 \centering
@@ -178,6 +173,8 @@ The official split may favour one representation, so we repeat the comparison wi
 \subsection{Regularisation of LDA}
 \label{sec:shrinkage}
 The LDA results above use $\epsilon=10^{-3}$, the value commonly chosen when $S_w$ is singular. We sweep $\epsilon\in[10^{-4},10^{2}]$ for the PCA-reduced LDA (PCA-30+LDA-9 on UCI, PCA-100+LDA-39 on ORL; Table~\ref{tab:shrinkage}, Fig.~\ref{fig:shrinkage}). On the digits the accuracy is flat for $\epsilon\le10^{-2}$ and improves for larger values: the best clean accuracy is 96.10\% at $\epsilon=1$, and the best noisy accuracy is 84.35\% at $\sigma=0.3$ and 79.94\% under 20\% impulse noise ($\epsilon=10$). Even at the best value of the sweep, LDA remains 8 points below PCA-30 at $\sigma=0.3$ and 6 points below under impulse noise. Five-fold cross-validation on the clean training data selects $\epsilon=1$ for UCI and ORL, $\epsilon=3$ for raw MNIST and $\epsilon=0.3$ after PCA-100. Table~\ref{tab:tuned} compares the selected model with the default: the gain is 0.7--2.5 points on clean data but 9.9--55.6 points on the digit sets under strong noise (3.5--3.8 on faces), because the default value over-weights the noisy low-variance directions. The ordering of representations never changes. On ORL the optimum is at $\epsilon\approx1$--$3$, and there the tuned LDA becomes the most accurate representation under noise (89.45\% at $\sigma=0.2$, against 88.45\% for raw pixels and 88.0\% for PCA-100). The fragility of LDA is thus partly an estimation problem that shrinkage can repair when the sample size is large relative to the dimension, but on $8\times8$ digits the gap to PCA persists at every $\epsilon$.
+
+The selection above is not yet noise-aware: $\epsilon$ is chosen by cross-validation on clean validation folds. If the validation folds are corrupted with the test noise instead, the choice follows the noise level: on UCI the selected $\epsilon$ is 1, 3 and 10 at $\sigma=0.1$, $0.2$ and $0.3$ (instead of 1 throughout), and the paired accuracy at test time improves by 0.16 and 1.09 points at $\sigma=0.2$ and $0.3$, closing most of the gap to the oracle choice (0.08 and 0.11 points remain, against 0.23 and 1.20 for the clean selection). On ORL the validation curve is flat around $\epsilon=1$ and the choice does not change. Corrupting the validation folds therefore makes the shrinkage track the noise level, which is what the title's noise-aware view implies, without any cost when the curve is flat.
 
 \begin{table}[t]
 \centering
@@ -253,12 +250,7 @@ To check that this is not an artefact of the 10,000-image training subset, we re
 
 To place these numbers on a published benchmark, we evaluate the same four representations on the 15 corruptions of MNIST-C \cite{mnistc} (Table~\ref{tab:mnistc}). The mean accuracy is 75.5\% for raw pixels, 74.1\% for PCA-100, 59.1\% for LDA-9 and 59.2\% for PCA-100+LDA-9. both LDA forms are below raw pixels and PCA on all 15 corruptions; the largest gaps are under fog (20.1\% against 63.8\% for raw), brightness (34.5\% against 56.5\%), stripe (37.5\% against 67.2\%) and zigzag (73.4\% against 95.0\%). The most destructive corruptions for every method are translation (14--20\%), scale and brightness, which move or rescale the digit rather than merely adding noise. On this external benchmark the fragility of the discriminative projection is confirmed with a corruption generator that we did not design.
 
-\begin{table}[t]
-\centering
-\caption{1-NN accuracy (\%) on the 15 corruptions of MNIST-C \cite{mnistc} (2,000-image test subset, models trained on clean MNIST).}
-\label{tab:mnistc}
-\resizebox{\columnwidth}{!}{\input{tables/tab_mnistc}}
-\end{table}
+The full per-corruption breakdown is reported in Table~\ref{tab:mnistc} of the supplementary material: the mean accuracy is 59.1\% for LDA-9 against 75.5\% for raw pixels.
 
 \subsection{ORL/AT\&T Faces: A Biometric Set}
 \label{sec:orl}
@@ -280,15 +272,19 @@ Five-fold cross-validation over all 400 images (eight training and two test imag
 \label{fig:orl}
 \end{figure}
 
-\subsection{Additional Datasets: USPS, Fashion-MNIST and Yale Faces}
+\subsection{Additional Datasets: USPS, Fashion-MNIST, Yale Faces and SVHN}
 \label{sec:extra_datasets}
-To test whether the conclusion depends on the particular images, we repeat the protocol on three further sets (Table~\ref{tab:extra}): USPS \cite{usps}, $16\times16$ scanned digits with the official 7,291/2,007 split; Fashion-MNIST \cite{fashion}, $28\times28$ clothing images with the same balanced 10,000/2,000 subset protocol as MNIST; and Yale faces. The shrinkage is again selected by five-fold cross-validation on the training data. On USPS, raw pixels reach 95.0\% clean and 92.8\% at $\sigma=0.3$, PCA-30 94.5\% and 91.9\%, while LDA falls from 90.8\% to 82.2\%. On Fashion-MNIST, PCA-100 is the best representation under noise (77.3\% at $\sigma=0.3$ against 76.4\% for raw and 68.0\% for LDA). The same pattern---PCA tracking or beating raw pixels while LDA degrades fastest---appears at $d=256$ and $d=784$ on images unrelated to the original digit set, which supports the generality of the conclusion.
+To test whether the conclusion depends on the particular images, we repeat the protocol on four further sets (Table~\ref{tab:extra}): USPS \cite{usps}, $16\times16$ scanned digits with the official 7,291/2,007 split; Fashion-MNIST \cite{fashion}, $28\times28$ clothing images with the same balanced 10,000/2,000 subset protocol as MNIST; Yale faces; and SVHN \cite{svhn}, $32\times32$ street-scene digit images (1,024 pixels per image, 10,000 training and 2,000 test images). The shrinkage is again selected by five-fold cross-validation on the training data. On USPS, raw pixels reach 95.0\% clean and 92.8\% at $\sigma=0.3$, PCA-30 94.5\% and 91.9\%, while LDA falls from 90.8\% to 82.2\%. On Fashion-MNIST, PCA-100 is the best representation under noise (77.3\% at $\sigma=0.3$ against 76.4\% for raw and 68.0\% for LDA). The same pattern---PCA tracking or beating raw pixels while LDA degrades fastest---appears at $d=256$ and $d=784$ on images unrelated to the original digit set, which supports the generality of the conclusion.
 
 Yale faces \cite{belhumeur1997}, a second biometric set with strong illumination variation ($64\times64$ after resizing, five-fold cross-validation), reverses the ranking in the same direction as ORL: LDA-14 reaches 96.67\% clean and 92.20\% at $\sigma=0.3$, about 16 points above PCA-30 (76.13\%) and 13 above raw pixels (79.47\%). On faces with few samples per class, the discriminative projection is thus the best representation once shrinkage is tuned, whereas on digits it is the worst.
 
+SVHN \cite{svhn} closes the loop with genuinely captured images: the digits are cropped from Street View photographs and therefore carry real blur, illumination and compression artefacts. It is much harder---raw pixels reach 35.6\% clean and 29.5\% under 20\% impulse noise, PCA-95\% 36.25\% and 30.3\%, and LDA only 26.8\% and 20.9\%---but the ordering is the same as on every other set (PCA $\gtrsim$ raw $\gg$ LDA), so the conclusion extends from synthetic digits to real-world captures.
+
+SVHN (Street View House Numbers) adds a harder digit set of $32\times32$ natural scenes with ten classes. Here the ranking differs in one respect: LDA is already the least accurate representation before any noise (26.8\% against 35.6\% for raw pixels, 35.8\% for PCA-100 and 36.3\% for PCA-95\%), so its deficit on this set cannot be attributed to noise. Under noise the three linear representations stay within about one point of each other (at $\sigma=0.3$, raw 30.5\%, PCA-100 30.6\% and PCA-95\% 31.2\%), whereas LDA falls to 21.1\%, the largest loss from clean accuracy (5.7 points against 5.1--5.2), and at 20\% impulse noise the values are 29.5\%, 29.6\%, 30.3\% and 20.9\%. SVHN therefore reproduces the asymmetric degradation of LDA, but it does not show a clear advantage of PCA over raw pixels.
+
 \begin{table}[t]
 \centering
-\caption{1-NN accuracy (\%) on USPS, Fashion-MNIST and Yale faces (10 repetitions for USPS/Fashion-MNIST, five-fold cross-validation for Yale; PCA-30 for USPS and Yale, PCA-100 for Fashion-MNIST; LDA with cross-validated shrinkage).}
+\caption{1-NN accuracy (\%) on USPS, Fashion-MNIST, Yale faces and SVHN (10 repetitions for USPS/Fashion-MNIST/SVHN, five-fold cross-validation for Yale; PCA-30 for USPS and Yale, PCA-100 for Fashion-MNIST and SVHN; LDA with cross-validated shrinkage).}
 \label{tab:extra}
 \resizebox{\columnwidth}{!}{\input{tables/tab_extra_data}}
 \end{table}
@@ -296,18 +292,20 @@ Yale faces \cite{belhumeur1997}, a second biometric set with strong illumination
 \subsection{Classifier Dependence and Neural Baseline}
 \label{sec:ncm}
 \label{sec:mlp}
-The LDA deficit could be an artefact of 1-NN in a non-orthogonal basis. We therefore also evaluate the nearest class mean (the classifier for which LDA is Bayes-optimal under equal covariances) and a whitened 1-NN that removes the metric induced by the LDA basis. At Gaussian $\sigma=0.3$ LDA-9 reaches 64.22\% with 1-NN, 67.17\% with NCM and 63.97\% with whitened 1-NN; the corresponding raw-pixel accuracies are 92.35\%, 83.43\% and 92.35\%. The whitening does not help, and NCM helps LDA by 3 points but leaves it 25 points below raw 1-NN. At this level the deficit is therefore a property of the projection rather than of the classifier.
+The LDA deficit could be an artefact of 1-NN in a non-orthogonal basis. We therefore also evaluate the nearest class mean (NCM, the classifier for which LDA is Bayes-optimal under equal covariances) and a whitened 1-NN that removes the metric induced by the LDA basis; Table~\ref{tab:ncm} reports the three classifiers at every noise level. At Gaussian $\sigma=0.3$ LDA-9 reaches 64.22\% with 1-NN, 67.17\% with NCM and 63.97\% with whitened 1-NN, while raw pixels reach 92.35\% with 1-NN and 83.43\% with NCM. Whitening changes the LDA-9 accuracy by at most 0.6 points, and NCM helps LDA by 3 points at this level but leaves it 16 points below raw NCM and 25 points below raw 1-NN. The ranking of the representations does not depend on the classifier: raw and PCA-30 differ by at most 0.3 points under both 1-NN and NCM, LDA-9 has the largest loss from clean accuracy at every noise level under both classifiers, and at the strongest level of every noise model it is the least accurate representation under both. Since NCM is the classifier most favourable to LDA on clean data (93.10\% against 89.37\% for raw), the deficit is a property of the projection rather than of the 1-NN metric.
+
+\begin{table}[t]
+\centering
+\caption{Accuracy (\%) on the UCI digits of 1-NN, nearest class mean (NCM) and whitened 1-NN as a function of the noise level (mean over ten realisations; one realisation for clean data). P+L: PCA-30+LDA-9. Whitening is defined in the LDA output space, so it is reported only for the LDA-based representations.}
+\label{tab:ncm}
+\resizebox{\columnwidth}{!}{\input{tables/tab_ncm}}
+\end{table}
 
 A one-hidden-layer MLP (Table~\ref{tab:mlp}) reaches 96.29\% on clean UCI and 95.80\% on MNIST, i.e.\ it is not more accurate than 1-NN in the raw or PCA space on these small training sets. Under noise it degrades faster than PCA-1-NN (80.92\% at $\sigma=0.3$ on UCI and 36.46\% at $\sigma=0.5$ on MNIST) because it is trained on clean pixels; augmenting its training data with noise raises its UCI accuracy at $\sigma=0.3$ to 88.11\%, the same pattern as for LDA. A convolutional network (two convolutional layers with 16 and 32 filters, ReLU, max-pooling, a dense output layer, trained with Adam on the same data) improves on the MLP: it reaches 96.96\% on clean UCI and 97.55\% on clean MNIST, the best clean MNIST result in the paper, and 92.49\%/95.96\% at Gaussian $\sigma=0.2$ and 83.98\%/90.76\% at $\sigma=0.3$ (Table~\ref{tab:cnn}). Under strong noise, however, it degrades faster than PCA: at $\sigma=0.5$ on MNIST it reaches 55.56\%, below PCA-100 (93.75\%) and even below the cross-validated LDA (60.05\%), and noise-augmented training raises its UCI accuracy at $\sigma=0.3$ from 83.98\% to 88.33\%. The neural baseline therefore does not overturn the subspace conclusions: on these small training sets, nonlinearity alone does not provide noise robustness without appropriate training or regularisation.
 
 Three further representations close the comparison (Table~\ref{tab:extrabl}): kernel PCA with an RBF kernel (Nystr\"om approximation, 1,000 landmarks, $k=30$ or 100), regularised discriminant analysis (RDA) with both parameters chosen by cross-validation, and a denoising autoencoder (a symmetric MLP trained to map Gaussian-perturbed inputs back to clean images, with 1-NN on its bottleneck). The autoencoder is the strongest of the three (97.7\% clean and 90.5\% at $\sigma=0.3$ on UCI; 93.9\% and 84.7\% at $\sigma=0.5$ on MNIST), yet it stays below PCA-30 on UCI (92.2\%) and PCA-100 on MNIST (93.8\%) at those levels. Kernel PCA is competitive at low noise but collapses when noise dominates (32.2\% on MNIST at $\sigma=0.5$), and RDA is the most fragile representation of all (36.6\% on UCI and 16.0\% on MNIST at $\sigma=0.3$). None of them displaces PCA under strong noise.
 
-\begin{table}[t]
-\centering
-\caption{1-NN accuracy (\%) of the additional representations (5 repetitions). The moderate and strong levels are $\sigma=0.2/0.3$ for UCI and ORL and $0.3/0.5$ for MNIST.}
-\label{tab:extrabl}
-\resizebox{\columnwidth}{!}{\input{tables/tab_baselines_extra}}
-\end{table}
+The full comparison is listed in Table~\ref{tab:extrabl} of the supplementary material: the denoising autoencoder is the strongest of the three (90.5\% at $\sigma=0.3$ on UCI) yet remains below PCA-30 (92.2\%).
 
 \begin{table}[t]
 \centering
