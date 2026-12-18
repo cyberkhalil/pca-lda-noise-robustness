@@ -58,7 +58,8 @@ def extra_data():
     for name, dataset, pca in [("usps_summary.csv", "USPS", "PCA-30"),
                                ("fashion_summary.csv", "Fashion", "PCA-100"),
                                ("yale_summary.csv", "Yale", "PCA-30"),
-                               ("svhn_summary.csv", "SVHN", "PCA-100")]:
+                               ("svhn_summary.csv", "SVHN", "PCA-100"),
+                               ("ubiris_summary.csv", "UBIRIS", "PCA-100")]:
         d = pd.read_csv(RES / name)
         d["dataset"] = dataset
         d["pca"] = pca
@@ -68,7 +69,7 @@ def extra_data():
               ("gaussian", 0.3, "Gaussian 0.3"), ("saltpepper", 0.2, "S\\&P 0.2")]
     lines = [r"\begin{tabular}{llccc}", r"\toprule",
              r"Data & Condition & Raw & PCA & LDA \\", r"\midrule"]
-    for dataset in ["USPS", "Fashion", "Yale", "SVHN"]:
+    for dataset in ["USPS", "Fashion", "Yale", "SVHN", "UBIRIS"]:
         for noise, level, label in levels:
             d = df[(df.dataset == dataset) & (df.noise == noise)]
             d = d[d.level.round(2) == level]

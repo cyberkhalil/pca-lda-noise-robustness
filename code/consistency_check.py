@@ -443,7 +443,8 @@ TABLE_MAP = {
         "csv": ["results_ext/usps_summary.csv",
                 "results_ext/fashion_summary.csv",
                 "results_ext/yale_summary.csv",
-                "results_ext/svhn_summary.csv"],
+                "results_ext/svhn_summary.csv",
+                "results_ext/ubiris_summary.csv"],
         "layout": "group_rows",              # cell 0 = dataset, cell 1 = condition
         "n_labels": 2,
         # extra_data() fixes the PCA column per dataset; Raw/LDA are the methods
@@ -462,6 +463,8 @@ TABLE_MAP = {
                      "roles": {"pca": "PCA-30"}},
             "SVHN": {"csv": "results_ext/svhn_summary.csv",
                      "roles": {"pca": "PCA-100"}},
+            "UBIRIS": {"csv": "results_ext/ubiris_summary.csv",
+                       "roles": {"pca": "PCA-100"}},
         },
         "conditions": {"Clean": ("clean", 0.0),
                        "Gaussian 0.2": ("gaussian", 0.2),
