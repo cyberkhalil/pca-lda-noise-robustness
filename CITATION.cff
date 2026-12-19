@@ -10,6 +10,6 @@ authors:
 type: software
 version: "1.1.0"
 date-released: "2026-12-19"
-doi: "10.5281/zenodo.25342272"
+doi: "10.5281/zenodo.25342271"
 url: "https://github.com/cyberkhalil/pca-lda-noise-robustness"
 license: MIT
