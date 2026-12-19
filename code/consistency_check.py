@@ -21,6 +21,7 @@ deterministic, prints to stdout and writes nothing.
 """
 from __future__ import annotations
 
+import math
 import re
 import sys
 from dataclasses import dataclass
@@ -81,6 +82,11 @@ class Col:
     values: tuple = ()
     filters: tuple = ()
     unverified: str = ""
+    # Optional per-column overrides, used by tables assembled from several
+    # CSVs or whose filter depends on the printed condition label:
+    source: str = ""          # key into group["sources"] selecting the CSV
+    condition_filters: dict = None  # condition label -> filters, or dataset -> filters
+    derived: str = ""         # name of a whole-cell derived check
 
 
 # ===========================================================================
@@ -643,6 +649,155 @@ TABLE_MAP = {
                                         "LDA value has no source CSV"),
         ],
     },
+
+    # ------------------------------------------------------------------
+    # ext_structured_noise.main(): results_ext/structured_corruption_summary.csv
+    # stores mean/std of acc_1nn for each (corruption, level, method).  The
+    # tex prints mean*100 at two decimals and repeats the corruption label
+    # on the first row of each block only (the blank cells carry it).
+    # ------------------------------------------------------------------
+    "tab_structured.tex": {
+        "csv": ["results_ext/structured_corruption_summary.csv"],
+        "layout": "label_rows",
+        "label_rules": [("corruption", "carry_map"), ("level", "level")],
+        # Keys are the label_text() of the tex cells; CSV names are the keys
+        # of CONDITIONS in ext_structured_noise.py.
+        "label_maps": {"corruption": {
+            "Blur _b": "blur",
+            "Occlusion b": "occlusion",
+            "Poisson scale": "poisson",
+        }},
+        "cols": [
+            Col("Raw", values=(Value("mean", 100.0, 2),),
+                filters=(("method", "eq", "Raw (64D)"),)),
+            Col("PCA-30", values=(Value("mean", 100.0, 2),),
+                filters=(("method", "eq", "PCA-30"),)),
+            Col("LDA-9", values=(Value("mean", 100.0, 2),),
+                filters=(("method", "eq", "LDA-9"),)),
+            Col("PCA-30+LDA-9", values=(Value("mean", 100.0, 2),),
+                filters=(("method", "eq", "PCA-30+LDA-9"),)),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # tab_decision.tex has no table generator in code/: its kappa columns
+    # are the kappa_eff column of decision_rule_stats.csv (one row per
+    # dataset/method), the two crossover columns are recomputed with the
+    # formulas in ext_decision_rule.py and ext_decision_link.py, and the
+    # Observed text is checked against the observed winners in
+    # decision_link.csv (or the high-noise observations it carries).
+    # ------------------------------------------------------------------
+    "tab_decision.tex": {
+        "csv": ["results_ext/decision_rule_stats.csv",
+                "results_ext/decision_rule_predictions.csv",
+                "results_ext/decision_link.csv"],
+        "layout": "matrix",
+        "n_labels": 1,                       # cell 0 = dataset
+        "header_check": False,               # \multicolumn{2} header has 5 cells
+        "groups": {
+            "UCI-8x8": {"dataset": "UCI-8x8",
+                        "filters": [("dataset", "eq", "UCI-8x8")],
+                        "roles": {"pca": "PCA-30", "lda": "LDA-9 (tuned)"}},
+            "MNIST-28x28": {"dataset": "MNIST-28x28",
+                            "filters": [("dataset", "eq", "MNIST-28x28")],
+                            "roles": {"pca": "PCA-100",
+                                      "lda": "LDA-9 (tuned)"}},
+            "ORL-faces": {"dataset": "ORL-faces",
+                          "filters": [("dataset", "eq", "ORL-faces")],
+                          "roles": {"pca": "PCA-100",
+                                    "lda": "PCA-100+LDA-39 (tuned)"}},
+        },
+        "cols": [
+            Col(r"$\kappa_{\mathrm{PCA}}$",
+                values=(Value("kappa_eff", 1.0, 1),),
+                filters=(("method", "role", "pca"),)),
+            Col(r"$\kappa_{\mathrm{LDA}}$",
+                values=(Value("kappa_eff", 1.0, 1),),
+                filters=(("method", "role", "lda"),)),
+            Col("Predicted crossover (linear)", derived="decision_crossing_linear"),
+            Col("Predicted crossover (probit)", derived="decision_crossing_probit"),
+            Col("Observed", derived="decision_observed"),
+        ],
+    },
+
+    # ------------------------------------------------------------------
+    # ext_cnn.main(): results_ext/cnn_baseline.csv stores one acc per
+    # (dataset, seed, noise, level, train_noise); the CNN column is the
+    # mean over seeds.  The PCA reference column is the observed PCA
+    # baseline: PCA-30 in results/noise_accuracy_summary.csv for UCI and
+    # PCA-100 in results_ext/mnist_accuracy_summary.csv for MNIST.  The two
+    # source CSVs do not share noise column names at level 0 (UCI stores
+    # the clean row under gaussian, MNIST under clean), so each source has
+    # its explicit filter set per printed condition.
+    # ------------------------------------------------------------------
+    "tab_cnn.tex": {
+        "csv": ["results_ext/cnn_baseline.csv",
+                "results/noise_accuracy_summary.csv",
+                "results_ext/mnist_accuracy_summary.csv"],
+        "layout": "dataset_rows",
+        "n_labels": 2,
+        "apply_dataset_filter": False,       # each column carries its own
+        "conditions": {
+            "Clean": (),
+            "Gaussian 0.2": (),
+            "Gaussian 0.3": (),
+            "Gaussian 0.3 (noise-augmented)": (),
+            "Gaussian 0.5": (),
+            "S&P 0.2": (),
+        },
+        "groups": {
+            "UCI": {"dataset": "UCI-8x8",
+                    "roles": {"ref": "PCA-30", "dataset": "UCI-8x8"},
+                    "sources": {"cnn": "results_ext/cnn_baseline.csv",
+                                "pca": "results/noise_accuracy_summary.csv"},
+                    "columns": {"cnn": "acc", "pca": "acc_1nn_mean"}},
+            "MNIST": {"dataset": "MNIST-28x28",
+                      "roles": {"ref": "PCA-100", "dataset": "MNIST-28x28"},
+                      "sources": {"cnn": "results_ext/cnn_baseline.csv",
+                                  "pca": "results_ext/mnist_accuracy_summary.csv"},
+                      "columns": {"cnn": "acc", "pca": "mean"}},
+        },
+        "cols": [
+            Col("CNN", source="cnn",
+                values=(Value("cnn", 100.0, 2, agg="mean"),),
+                condition_filters={
+                    "Clean": (("dataset", "role", "dataset"),
+                              ("noise", "eq", "clean"), ("level", "level", 0.0),
+                              ("train_noise", "level", 0.0)),
+                    "Gaussian 0.2": (("dataset", "role", "dataset"),
+                                     ("noise", "eq", "gaussian"), ("level", "level", 0.2),
+                                     ("train_noise", "level", 0.0)),
+                    "Gaussian 0.3": (("dataset", "role", "dataset"),
+                                     ("noise", "eq", "gaussian"), ("level", "level", 0.3),
+                                     ("train_noise", "level", 0.0)),
+                    "Gaussian 0.3 (noise-augmented)": (
+                        ("dataset", "role", "dataset"),
+                        ("noise", "eq", "gaussian"), ("level", "level", 0.3),
+                        ("train_noise", "level", 0.2)),
+                    "Gaussian 0.5": (("dataset", "role", "dataset"),
+                                     ("noise", "eq", "gaussian"), ("level", "level", 0.5),
+                                     ("train_noise", "level", 0.0)),
+                    "S&P 0.2": (("dataset", "role", "dataset"),
+                                ("noise", "eq", "saltpepper"), ("level", "level", 0.2),
+                                ("train_noise", "level", 0.0)),
+                }),
+            Col("PCA ref.", source="pca",
+                values=(Value("pca", 100.0, 2),),
+                filters=(("method", "role", "ref"),),
+                condition_filters={
+                    "Clean": {
+                        "UCI-8x8": (("noise", "eq", "gaussian"), ("level", "level", 0.0)),
+                        "MNIST-28x28": (("noise", "eq", "clean"), ("level", "level", 0.0)),
+                    },
+                    "Gaussian 0.2": (("noise", "eq", "gaussian"), ("level", "level", 0.2)),
+                    "Gaussian 0.3": (("noise", "eq", "gaussian"), ("level", "level", 0.3)),
+                    "Gaussian 0.3 (noise-augmented)": (
+                        ("noise", "eq", "gaussian"), ("level", "level", 0.3)),
+                    "Gaussian 0.5": (("noise", "eq", "gaussian"), ("level", "level", 0.5)),
+                    "S&P 0.2": (("noise", "eq", "saltpepper"), ("level", "level", 0.2)),
+                }),
+        ],
+    },
 }
 
 # Tables deliberately outside the automated map.  They are skipped with a
@@ -651,15 +806,6 @@ SKIP_REASONS = {
     "tab_augmentation.tex":
         "generated by make_tables.augmentation_table() but deliberately "
         "outside the audited map",
-    "tab_cnn.tex":
-        "CNN baseline table; no table generator in code/ and no automated "
-        "source map",
-    "tab_decision.tex":
-        "decision-rule table; no table generator in code/ and no automated "
-        "source map",
-    "tab_structured.tex":
-        "structured-corruption table; no table generator in code/ and no "
-        "automated source map",
 }
 
 
@@ -811,6 +957,135 @@ def resolve_filters(filters, ctx) -> list:
     return out
 
 
+def resolve_col_filters(col: Col, ctx: dict) -> list:
+    """Column filters plus any filters selected by the printed condition."""
+    filters = list(col.filters)
+    if col.condition_filters is not None:
+        cond = ctx.get("condition")
+        if cond not in col.condition_filters:
+            raise MappingError(f"condition {cond!r} has no filters for {col.header!r}")
+        entry = col.condition_filters[cond]
+        if isinstance(entry, dict):
+            dataset = (ctx.get("group") or {}).get("dataset")
+            if dataset not in entry:
+                raise MappingError(f"condition {cond!r} has no filters for {dataset!r}")
+            entry = entry[dataset]
+        filters += list(entry)
+    return resolve_filters(filters, ctx)
+
+
+def resolve_csv_source(col: Col, ctx: dict) -> str:
+    """CSV path for a column, allowing a per-column source override."""
+    if not col.source:
+        return ctx["csv"]
+    sources = (ctx.get("group") or {}).get("sources", {})
+    if col.source not in sources:
+        raise MappingError(f"no CSV source {col.source!r} for {ctx['label']!r}")
+    return sources[col.source]
+
+
+def resolve_column(ctx: dict, name: str) -> str:
+    """Resolve a column alias declared by the row's group (e.g. CNN vs MNIST)."""
+    mapping = (ctx.get("group") or {}).get("columns", {})
+    return mapping.get(name, name)
+
+
+def _decision_roles(ctx: dict):
+    group = ctx.get("group") or {}
+    roles = group.get("roles", {})
+    dataset = group.get("dataset")
+    if dataset is None or "pca" not in roles or "lda" not in roles:
+        raise MappingError(f"decision roles pca/lda missing for {ctx['label']!r}")
+    return dataset, roles["pca"], roles["lda"]
+
+
+def _decision_clean_anchor(dataset: str, method: str) -> float:
+    pred = load_csv("results_ext/decision_rule_predictions.csv")
+    rows = apply_filters(pred, [("dataset", "eq", dataset),
+                                ("method", "eq", method)])
+    if rows.empty:
+        raise MappingError(f"no decision prediction row for {dataset}/{method}")
+    anchors = rows["pred_acc"] / rows["pred_ret"]
+    if float(anchors.max() - anchors.min()) > 1e-9:
+        raise MappingError(f"clean anchor not constant for {dataset}/{method}")
+    return float(anchors.iloc[0])
+
+
+def _decision_kappa(dataset: str, method: str) -> float:
+    stats = load_csv("results_ext/decision_rule_stats.csv")
+    rows = apply_filters(stats, [("dataset", "eq", dataset),
+                                 ("method", "eq", method)])
+    if len(rows) != 1:
+        raise MappingError(f"expected one kappa row for {dataset}/{method}, "
+                           f"matched {len(rows)}")
+    return float(rows.iloc[0]["kappa_eff"])
+
+
+def derived_decision_crossing_linear(ctx: dict):
+    """Crossover from ext_decision_rule.main(): sqrt((a_L-a_P)/(a_P k_L-a_L k_P))."""
+    dataset, pca, lda = _decision_roles(ctx)
+    a_p = _decision_clean_anchor(dataset, pca)
+    a_l = _decision_clean_anchor(dataset, lda)
+    k_p = _decision_kappa(dataset, pca)
+    k_l = _decision_kappa(dataset, lda)
+    num = a_l - a_p
+    den = a_p * k_l - a_l * k_p
+    ratio = num / den if den else -1.0
+    return None if ratio <= 0 else math.sqrt(ratio)
+
+
+def _decision_link_rows(ctx: dict, value_col: str):
+    dataset, pca, lda = _decision_roles(ctx)
+    link = load_csv("results_ext/decision_link.csv")
+    rows = apply_filters(link, [("dataset", "eq", dataset)])
+    by_sigma = {}
+    for _, r in rows.iterrows():
+        by_sigma.setdefault(float(r["sigma"]), {})[r["method"]] = float(r[value_col])
+    if not by_sigma:
+        raise MappingError(f"no decision_link rows for {dataset}")
+    for sigma, methods in by_sigma.items():
+        if pca not in methods or lda not in methods:
+            raise MappingError(f"decision_link is missing {dataset}/{pca} or "
+                               f"{dataset}/{lda} at sigma={sigma}")
+    return pca, lda, by_sigma
+
+
+def derived_decision_crossing_probit(ctx: dict):
+    """First sign change of the probit predictions (decision_link.csv).
+
+    Sigma=0 is anchored at a0 from decision_rule_predictions.csv; between
+    saved sigma rows the crossing is linearly interpolated.
+    """
+    pca, lda, by_sigma = _decision_link_rows(ctx, "pred_probit")
+    dataset, _, _ = _decision_roles(ctx)
+    points = [(0.0, _decision_clean_anchor(dataset, lda)
+                    - _decision_clean_anchor(dataset, pca))]
+    for sigma in sorted(by_sigma):
+        points.append((sigma, by_sigma[sigma][lda] - by_sigma[sigma][pca]))
+    roots = []
+    for (s0, d0), (s1, d1) in zip(points, points[1:]):
+        if d0 == 0.0:
+            roots.append(s0)
+        elif d0 * d1 < 0.0:
+            roots.append(s0 + (s1 - s0) * (0.0 - d0) / (d1 - d0))
+        elif d1 == 0.0:
+            roots.append(s1)
+    positive = [r for r in roots if r > 0.0]
+    return min(positive) if positive else None
+
+
+def derived_decision_observed(ctx: dict):
+    """Observed LDA-vs-PCA ordering over the saved decision_link sigmas."""
+    pca, lda, by_sigma = _decision_link_rows(ctx, "obs_acc")
+    sigmas = sorted(by_sigma)
+    diffs = [by_sigma[s][lda] - by_sigma[s][pca] for s in sigmas]
+    if all(d > 0 for d in diffs):
+        return "lda_all", sigmas[-1]
+    if all(d < 0 for d in diffs):
+        return "pca_all", None
+    return "mixed", None
+
+
 def fmt_filters(filters) -> str:
     ops = {"eq": "==", "prefix": "startswith ", "level": "~="}
     return ", ".join(f"{c}{ops.get(op, op)}{a!r}" for c, op, a in filters)
@@ -838,14 +1113,21 @@ def row_context(spec: dict, row: TexRow, state: dict):
 
     if layout == "matrix":
         label = label_text(cells[0])
-        if "row_map" in spec:
+        if "groups" in spec:
+            group = spec["groups"].get(label)
+            if group is None:
+                raise MappingError(f"line {row.line}: row label {label!r} is not in groups")
+            ctx = {"label": label, "csv": group.get("csv", spec["csv"][0]),
+                   "filters": list(group.get("filters", ())), "group": group}
+        elif "row_map" in spec:
             entry = spec["row_map"].get(label)
             if entry is None:
                 raise MappingError(f"line {row.line}: row label {label!r} is not in row_map")
             filters = [(k, "eq", v) for k, v in entry.items()]
+            ctx = {"label": label, "csv": spec["csv"][0], "filters": filters, "group": None}
         else:
             filters = [(spec["row_key"], "eq", label)]
-        ctx = {"label": label, "csv": spec["csv"][0], "filters": filters, "group": None}
+            ctx = {"label": label, "csv": spec["csv"][0], "filters": filters, "group": None}
         if label in spec.get("derived_rows", {}):
             ctx["derived"] = spec["derived_rows"][label]
         return ctx
@@ -888,10 +1170,18 @@ def row_context(spec: dict, row: TexRow, state: dict):
         if group is None:
             raise MappingError(f"line {row.line}: dataset {dataset!r} is not mapped")
         condition = label_text(cells[1])
-        return {"label": f"{dataset} / {condition}", "csv": spec["csv"][0],
-                "group": group,
-                "filters": [("dataset", "eq", group["dataset"]),
-                            ("condition", "eq", condition)]}
+        base = [] if not spec.get("apply_dataset_filter", True) else [
+            ("dataset", "eq", group["dataset"])]
+        if "conditions" in spec:
+            if condition not in spec["conditions"]:
+                raise MappingError(f"line {row.line}: condition {condition!r} is not mapped")
+            cond_filters = list(spec["conditions"][condition])
+        else:
+            cond_filters = [("condition", "eq", condition)]
+        return {"label": f"{dataset} / {condition}",
+                "csv": group.get("csv", spec["csv"][0]),
+                "group": group, "condition": condition,
+                "filters": base + cond_filters}
 
     if layout == "stats":
         key = (label_text(cells[0]), label_text(cells[1]))
@@ -919,7 +1209,21 @@ def row_context(spec: dict, row: TexRow, state: dict):
         filters = []
         for i, (colname, kind) in enumerate(spec["label_rules"]):
             text = label_text(cells[i])
-            if kind == "eq":                # label text == CSV value
+            if kind == "carry_map":
+                if text:
+                    mapping = spec.get("label_maps", {}).get(colname, {})
+                    if text not in mapping:
+                        raise MappingError(f"line {row.line}: label {text!r} is not "
+                                           f"mapped for {colname}")
+                    value = mapping[text]
+                    state.setdefault("label_carry", {})[colname] = value
+                else:
+                    value = state.get("label_carry", {}).get(colname)
+                    if value is None:
+                        raise MappingError(f"line {row.line}: empty {colname} label "
+                                           f"with no preceding value")
+                filters.append((colname, "eq", value))
+            elif kind == "eq":              # label text == CSV value
                 filters.append((colname, "eq", text))
             elif kind == "level":           # label text is a number
                 try:
@@ -1047,9 +1351,71 @@ def compare_token(chk: TableCheck, ctx: dict, col: Col, value: Value,
     return ok
 
 
+def _record_derived_mismatch(chk: TableCheck, ctx: dict, col: Col,
+                             tex: str, csv_value: float, diff: float):
+    chk.cells["MISMATCH"] += 1
+    chk.mismatches.append({
+        "row": ctx["label"], "col": col.header, "value": col.derived,
+        "tex": tex, "csv": csv_value, "diff": diff,
+    })
+
+
+def evaluate_derived_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
+    """Check a computed cell with an explicit formula from the generator."""
+    try:
+        if col.derived == "decision_crossing_linear":
+            expected = derived_decision_crossing_linear(ctx)
+        elif col.derived == "decision_crossing_probit":
+            expected = derived_decision_crossing_probit(ctx)
+        elif col.derived == "decision_observed":
+            kind, max_sigma = derived_decision_observed(ctx)
+            text = label_text(cell).strip().lower()
+            tokens = numeric_tokens(cell)
+            if kind == "pca_all":
+                ok = (not tokens) and text == "pca at every level"
+            elif kind == "lda_all":
+                ok = ("lda ahead" in text and len(tokens) == 1
+                      and abs(float(tokens[0][0]) - max_sigma) <= 1e-9)
+            else:
+                ok = False
+            if ok:
+                chk.cells["DERIVED"] += 1
+            else:
+                _record_derived_mismatch(
+                    chk, ctx, col, label_text(cell),
+                    max_sigma if max_sigma is not None else float("nan"), 0.0)
+            return
+        else:
+            raise MappingError(f"unknown derived check {col.derived!r}")
+    except MappingError as exc:
+        chk.error(ctx["label"], col.header, str(exc))
+        return
+
+    tokens = numeric_tokens(cell)
+    if expected is None:
+        if not tokens and label_text(cell).strip().lower() == "none":
+            chk.cells["DERIVED"] += 1
+        else:
+            _record_derived_mismatch(
+                chk, ctx, col, tokens[0][0] if tokens else label_text(cell),
+                float("nan"), 0.0)
+        return
+    if len(tokens) != 1:
+        _record_derived_mismatch(
+            chk, ctx, col, tokens[0][0] if tokens else label_text(cell),
+            expected, expected)
+        return
+    token, upper = tokens[0]
+    ok = compare_token(chk, ctx, col, Value(col.derived), token, upper, expected)
+    chk.cells["DERIVED" if ok else "MISMATCH"] += 1
+
+
 def evaluate_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
     if col.unverified:
         chk.unverified(ctx["label"], col.header, col.unverified)
+        return
+    if col.derived:
+        evaluate_derived_cell(chk, ctx, col, cell)
         return
     tokens = numeric_tokens(cell)
     if not tokens:
@@ -1057,8 +1423,8 @@ def evaluate_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
                        "no number printed in the cell ('--' or empty)")
         return
     try:
-        col_filters = resolve_filters(col.filters, ctx)
-        df = load_csv(ctx["csv"])
+        col_filters = resolve_col_filters(col, ctx)
+        df = load_csv(resolve_csv_source(col, ctx))
     except MappingError as exc:
         chk.error(ctx["label"], col.header, str(exc))
         return
@@ -1076,12 +1442,13 @@ def evaluate_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
             return
         ok_all = True
         for (token, upper), value in zip(tokens, col.values):
-            if value.column not in sub.columns:
+            column = resolve_column(ctx, value.column)
+            if column not in sub.columns:
                 chk.error(ctx["label"], col.header,
-                          f"CSV has no column {value.column!r}")
+                          f"CSV has no column {column!r}")
                 ok_all = False
                 continue
-            csv_value = float(sub[value.column].mean()) * value.scale
+            csv_value = float(sub[column].mean()) * value.scale
             ok_all &= compare_token(chk, ctx, col, value, token, upper, csv_value)
         chk.cells["DERIVED" if ok_all else "MISMATCH"] += 1
         return
@@ -1127,29 +1494,31 @@ def evaluate_cell(chk: TableCheck, ctx: dict, col: Col, cell: str):
 
     ok_all = True
     for token, upper, value in pairs:
-        if value.column not in sub.columns:
+        column = resolve_column(ctx, value.column)
+        if column not in sub.columns:
             chk.error(ctx["label"], col.header,
-                      f"CSV has no column {value.column!r}")
+                      f"CSV has no column {column!r}")
             ok_all = False
             continue
-        if value.minus and value.minus not in sub.columns:
+        minus_column = resolve_column(ctx, value.minus) if value.minus else ""
+        if minus_column and minus_column not in sub.columns:
             chk.error(ctx["label"], col.header,
-                      f"CSV has no column {value.minus!r}")
+                      f"CSV has no column {minus_column!r}")
             ok_all = False
             continue
         if value.agg == "mean":
-            raw = sub[value.column].mean()
+            raw = sub[column].mean()
         elif value.agg == "std":
-            raw = sub[value.column].std()
+            raw = sub[column].std()
         elif value.agg:
             chk.error(ctx["label"], col.header,
                       f"unknown aggregation {value.agg!r}")
             ok_all = False
             continue
         else:
-            raw = sub.iloc[0][value.column]
+            raw = sub.iloc[0][column]
         if value.minus:
-            raw = raw - sub.iloc[0][value.minus]
+            raw = raw - sub.iloc[0][minus_column]
         if token is None:
             # optional number not printed: the CSV value must be NaN
             if pd.notna(raw):

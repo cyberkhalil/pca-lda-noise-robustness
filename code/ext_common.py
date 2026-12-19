@@ -127,6 +127,7 @@ class LDA:
         order = np.argsort(eigvals)[::-1]
         eigvals, eigvecs = eigvals[order], eigvecs[:, order]
         k = len(classes) - 1 if self.n_components is None else min(self.n_components, len(classes) - 1)
+        k = min(k, d)
         vecs = eigvecs[:, :k].T
         self.components_ = vecs / np.linalg.norm(vecs, axis=1, keepdims=True)
         self.explained_variance_ = eigvals[:k]

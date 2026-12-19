@@ -30,7 +30,7 @@ def fig_shrinkage():
             elif noise == "gaussian":
                 label, ls, color = f"Gaussian {level:g}", "--", "#1f77b4"
             else:
-                label, ls, color = f"S\\&P {level:g}", ":", "#d62728"
+                label, ls, color = f"S&P {level:g}", ":", "#d62728"
             g = g.sort_values("reg")
             ax.plot(g.reg, g["mean"] * 100, marker="o", ms=2.5, lw=1, ls=ls, color=color, label=label)
         ax.set_xscale("log")
@@ -66,7 +66,7 @@ def fig_orl():
     colors = {"Raw (10304D)": "#000000", "PCA-50": "#2ca02c", "PCA-100": "#1f77b4",
               "PCA-100+LDA-39": "#d62728"}
     fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.1))
-    for ax, noise, title in [(axes[0], "gaussian", "Gaussian noise"), (axes[1], "saltpepper", "Salt \\& pepper")]:
+    for ax, noise, title in [(axes[0], "gaussian", "Gaussian noise"), (axes[1], "saltpepper", "Salt & pepper")]:
         sub = s[(s.noise == noise) & s.method.isin(keep)]
         for m in keep:
             g = sub[sub.method == m].sort_values("level")
@@ -88,7 +88,7 @@ def fig_mnist():
     s = pd.read_csv(p)
     methods = [m for m in ["Raw (784D)", "PCA-50", "PCA-100", "PCA-200", "LDA-9", "PCA-100+LDA-9"] if m in set(s.method)]
     fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.1))
-    for ax, noise, title in [(axes[0], "gaussian", "Gaussian noise"), (axes[1], "saltpepper", "Salt \\& pepper")]:
+    for ax, noise, title in [(axes[0], "gaussian", "Gaussian noise"), (axes[1], "saltpepper", "Salt & pepper")]:
         sub = s[(s.noise == noise) & s.method.isin(methods)]
         for m in methods:
             g = sub[sub.method == m].sort_values("level")
@@ -120,7 +120,7 @@ def fig_cv():
             x = i + (j - 2) * width
             ax.bar(x, row["mean"].values[0] * 100, width=width, yerr=row["std"].values[0] * 100,
                    capsize=1.2, error_kw={"lw": .6}, label=m if i == 0 else None)
-    ax.set_xticks(range(len(levels)), ["clean", "Gaussian 0.3", "S\\&P 0.2"])
+    ax.set_xticks(range(len(levels)), ["clean", "Gaussian 0.3", "S&P 0.2"])
     ax.set_ylabel("5-fold CV accuracy (%)")
     ax.set_ylim(40, 102)
     ax.grid(alpha=.25, axis="y", lw=.4)

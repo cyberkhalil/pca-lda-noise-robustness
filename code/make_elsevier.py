@@ -16,6 +16,7 @@ abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src, re.S).gr
 theorems = "\n".join(re.findall(r"^\\newtheorem\{.*$", src, re.M))
 body = src[src.index(r"\section{Introduction}"):src.index(r"\bibliographystyle")]
 body = body.replace(r"[width=\columnwidth]", r"[width=0.55\textwidth]")
+body = body.replace(r"\begin{table}[t]", r"\begin{table}[!htbp]").replace(r"\begin{figure}[t]", r"\begin{figure}[!htbp]")
 body = body.replace(r"\resizebox{\columnwidth}{!}",
                     r"\resizebox{\ifdim\width>\columnwidth \columnwidth\else\width\fi}{!}")
 # the two-line scatter-matrix display is slightly too wide in 12pt Elsevier preprint
@@ -46,7 +47,7 @@ TEMPLATE = r"""\documentclass[preprint,12pt,number]{elsarticle}
 
 \begin{frontmatter}
 
-\title{Robustness of PCA and LDA to Noise in Digit Images: Statistical Validation, Cross-Dataset Evidence and Noise-Aware Shrinkage}
+\title{Robustness of PCA and LDA to Noise in Image Data: Statistical Validation, Cross-Dataset Evidence and Noise-Aware Shrinkage}
 
 \author[iug]{Mahmoud Waleed Khalil\corref{cor1}}
 \ead{makhalil@ucas.edu.ps}

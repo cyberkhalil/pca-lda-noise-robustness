@@ -16,11 +16,15 @@ Protocol
   set without modification (``Thumbs.db`` and any non-TIFF file is ignored).
 * Each image is read one at a time (grayscale, resized to 64x48 = 3072 dims)
   and stored as float32 in [0, 1].
-* Stratified split per subject: ~60% train / 40% test, round-robin over the
-  (eye, session) groups so the test images come from sessions/eyes different
-  from the training ones whenever possible.  Subjects with fewer than 3
-  images are excluded (they cannot have both a training and a test sample);
-  the number of excluded subjects/images is printed.
+* Grouped cross-session split (no session/eye leakage): all images of a
+  subject sharing the same (eye, session) group stay on one side of the
+  split.  For each subject a test session (1 or 2) is drawn with a fixed seed
+  (seed=0): every image from that session (both eyes) goes to test and every
+  image from the other session goes to train, so no (eye, session) group is
+  shared between train and test.  Subjects that have images in only one
+  session cannot be split this way and are excluded; the number of excluded
+  subjects/images is printed, and the script verifies that the (eye, session)
+  group overlap between train and test is exactly zero.
 * Conditions: Clean (one run) and Gaussian sigma in {0.2, 0.3} and
   salt-and-pepper 0.2, 10 repeats each, with the *same* noisy realisations
   shared by all methods (paired design).
@@ -88,8 +92,15 @@ def load_images(records):
     return X[:n], kept
 
 
-def split_subjects(records, test_frac=0.4, seed=0):
-    """Stratified per-subject split, spreading test images over eyes/sessions.
+def split_subjects(records, seed=0):
+    """Grouped cross-session split: no (eye, session) group is shared.
+
+    For every subject a test session is drawn uniformly from {1, 2} with a
+    fixed seed.  All images of that session (both eyes) form the test set and
+    all images of the other session form the training set, so the two sides
+    never share an (eye, session) group.  Subjects with images in only one
+    session are excluded (they cannot provide both a train and a test
+    session).
 
     Returns (train_idx, test_idx, excluded_subjects, excluded_images).
     """
@@ -101,28 +112,17 @@ def split_subjects(records, test_frac=0.4, seed=0):
     train, test, excl_s, excl_n = [], [], 0, 0
     for subj in sorted(by_subject):
         items = by_subject[subj]
-        if len(items) < 3:
+        sessions = defaultdict(list)
+        for i, rec in items:
+            sessions[rec["session"]].append(i)
+        if 1 not in sessions or 2 not in sessions:
             excl_s += 1
             excl_n += len(items)
             continue
-        groups = defaultdict(list)
-        for i, rec in items:
-            groups[(rec["eye"], rec["session"])].append(i)
-        keys = sorted(groups)
-        rng.shuffle(keys)
-        for k in keys:
-            rng.shuffle(groups[k])
-        # round-robin across (eye, session) groups: the first picks become the
-        # test set, so it covers as many different eyes/sessions as possible.
-        order = []
-        while any(groups[k] for k in keys):
-            for k in keys:
-                if groups[k]:
-                    order.append(groups[k].pop())
-        n = len(order)
-        n_test = max(1, min(n - 1, int(round(test_frac * n))))
-        test.extend(order[:n_test])
-        train.extend(order[n_test:])
+        test_session = int(rng.choice([1, 2]))
+        train_session = 2 if test_session == 1 else 1
+        test.extend(sessions[test_session])
+        train.extend(sessions[train_session])
     return np.array(train), np.array(test), excl_s, excl_n
 
 
@@ -162,6 +162,13 @@ def main():
           f"excluded subjects: {excl_s} ({excl_n} images)", flush=True)
     print(f"train {Xtr.shape}  test {Xte.shape}  "
           f"classes train/test {len(np.unique(ytr))}/{len(np.unique(yte))}", flush=True)
+    tr_groups = {(records[i]["eye"], records[i]["session"]) for i in tr}
+    te_groups = {(records[i]["eye"], records[i]["session"]) for i in te}
+    shared = tr_groups & te_groups
+    print(f"train (eye,session) groups {len(tr_groups)} / test {len(te_groups)} / "
+          f"shared {len(shared)}", flush=True)
+    assert len(shared) == 0, f"leakage: shared (eye,session) groups {sorted(shared)[:5]}"
+    assert len(set(ytr) & set(yte)) == len(np.unique(ytr)) == len(np.unique(yte))
 
     t1 = time.time()
     methods, reg = build_methods(Xtr, ytr)
