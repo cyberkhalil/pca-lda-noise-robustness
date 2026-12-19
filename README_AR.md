@@ -6,7 +6,7 @@
 **عنوان البحث المعتمد في الجدول:** Robustness of PCA and LDA to Noise in Image Data
 
 ## حالة الورقة
-نسخة مطوّرة جاهزة للتحكيم: **17 صفحة** بصيغة IEEE، و**51 صفحة** بصيغة Elsevier (Pattern Recognition)، وتحتوي **22 جدولاً و12 شكلاً**، بعنوان فرعي:
+نسخة مطوّرة جاهزة للتحكيم: **18 صفحة** بصيغة IEEE، و**47 صفحة** بصيغة Elsevier (Pattern Recognition)، وتحتوي **22 جدولاً و12 شكلاً**، بعنوان فرعي:
 *Statistical Validation, Cross-Dataset Evidence and Noise-Aware Shrinkage*.
 
 ## البيانات والمنهج
@@ -46,9 +46,9 @@
 ## الملفات
 | الملف | الوصف |
 |---|---|
-| `Robustness_of_PCA_and_LDA_to_Noise_in_Image_Data.pdf` | البحث النهائي (17 صفحة، تنسيق IEEE) |
+| `Robustness_of_PCA_and_LDA_to_Noise_in_Image_Data.pdf` | البحث النهائي (18 صفحة، تنسيق IEEE) |
 | `paper/main.tex` | المصدر اللاتخي الكامل (IEEEtran) |
-| `paper/main_elsevier.tex` | نسخة Pattern Recognition (elsarticle، 51 صفحة) |
+| `paper/main_elsevier.tex` | نسخة Pattern Recognition (elsarticle، 47 صفحة) |
 | `paper/references.bib` | المراجع |
 | `paper/tables/`, `paper/figures/` | الجداول (22 مستخدمة) والأشكال (12 مستخدمة) |
 | `code/` | 39 سكربتاً: التجارب الأساسية (`experiment.py`، `ext_common.py`، `ext_shrinkage.py`، `ext_tuned_lda.py`، `ext_cv.py`، `ext_orl.py`، `ext_orl_cv.py`، `ext_mnist.py`، `ext_mnist_full.py`، `ext_revisions.py`)، والمجموعات الإضافية (`ext_extra_datasets.py`، `ext_yale.py`، `ext_svhn.py`، `ext_ubiris.py`، `ext_mnist_c.py`، `ext_structured_noise.py`، `ext_sensor_noise.py`، `ext_real_degradations.py`)، والإحصاءات والتحليل (`ext_stats.py`، `ext_stats_strong.py`، `ext_multiplicity.py`، `ext_noise_propagation.py`، `ext_noisy_eps.py`، `ext_decision_rule.py`، `ext_decision_link.py`)، والـbaselines (`ext_mlp.py`، `ext_cnn.py`، `ext_baselines_extra.py`، `classifier_check.py`)، والجداول والأشكال (`make_tables.py`، `ext_tables.py`، `make_extra_tables.py`، `make_figures.py`، `ext_figures.py`، `ext_figures2.py`، `ext_confusion_figure.py`، `ext_tuned_figures.py`)، والتدقيق والبناء (`consistency_check.py`، `make_elsevier.py`) |

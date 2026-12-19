@@ -4,13 +4,13 @@ Code and results for the manuscript *Robustness of PCA and LDA to Noise in Image
 
 The study compares principal component analysis (PCA) and linear discriminant analysis (LDA) as noise-robust subspace projections on eight image datasets (UCI $8\times8$ digits, MNIST, ORL and Yale faces, USPS, Fashion-MNIST, SVHN scenes and UBIRIS.v2 visible-light iris images), the MNIST-C benchmark and a Poisson–Gaussian sensor model, with structured corruptions (blur, occlusion, low-light Poisson noise) and real codec degradations. The protocol uses paired repeated noise realisations, exact Wilcoxon tests with Holm correction (plus a family-wise/FDR multiplicity analysis), bootstrap confidence intervals, five-fold cross-validation, a shrinkage study, noise-aware training and neural, kernel and discriminant baselines.
 
-Current repository version: **v1.1.0** (see `CITATION.cff`). Archived versions: v1.1.0 (DOI 10.5281/zenodo.25414342), v1.0.0 (DOI 10.5281/zenodo.25342272); the concept DOI [10.5281/zenodo.25342271](https://doi.org/10.5281/zenodo.25342271) always resolves to the latest version.
+Current repository version: **v1.2.0** (see `CITATION.cff`). Archived versions: v1.1.0 (DOI 10.5281/zenodo.25414342), v1.0.0 (DOI 10.5281/zenodo.25342272); the concept DOI [10.5281/zenodo.25342271](https://doi.org/10.5281/zenodo.25342271) always resolves to the latest version.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `paper/` | LaTeX sources (IEEEtran), compiled `main.pdf` (17 pages), and `main_elsevier.pdf` (51 pages) in the Pattern Recognition (Elsevier) format |
+| `paper/` | LaTeX sources (IEEEtran), compiled `main.pdf` (18 pages), and `main_elsevier.pdf` (47 pages) in the Pattern Recognition (Elsevier) format |
 | `paper/tables/`, `paper/figures/` | Generated LaTeX tables (22 used in the manuscript) and figures (12 used) |
 | `code/` | Every experiment, analysis, table and figure script (39 scripts) |
 | `results/` | Raw per-repeat results and summaries of the main UCI protocol |

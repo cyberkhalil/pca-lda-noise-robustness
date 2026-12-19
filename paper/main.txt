@@ -1,0 +1,78 @@
+                             TABLE XIX                                                                       TABLE XX
+   PCA MINUS LDA ACCURACY DIFFERENCE ∆ ( PERCENTAGE POINTS ;                        1-NN ACCURACY (%) ON THE 15 CORRUPTIONS OF MNIST-C [53]
+             POSITIVE WHEN PCA IS MORE ACCURATE ), 95%                             (2,000- IMAGE TEST SUBSET, MODELS TRAINED ON CLEAN MNIST).
+ PERCENTILE - BOOTSTRAP INTERVAL , C LIFF ’ S δ AND H OLM - CORRECTED
+    p- VALUES . UCI (PCA-30 VS CROSS - VALIDATED LDA-9): EXACT                      Corruption      Raw PCA-100 LDA-9 (r=3) PCA+LDA (r=0.3)
+     TWO - SIDED W ILCOXON SIGNED - RANK TEST ON n = 10 PAIRED
+REALISATIONS , H OLM FAMILY OF 10 CONDITIONS , α = 0.05; FIVE OF THE                brightness      56.5     49.6         34.5                 31.1
+TEN LEVELS ARE SHOWN AND THE UNCORRECTED p IS THE EXACT FLOOR                       canny edges     54.0     49.9         42.9                 40.8
+   0.00195 IN ALL OF THEM . ORL (PCA-100 VS PCA-100+LDA-39):                        dotted line     95.6     95.7         85.9                 85.1
+  NADEAU –B ENGIO CORRECTED RESAMPLED t- TEST ON THE PER - FOLD                     fog             63.8     54.4         20.1                 23.5
+  MEAN DIFFERENCES OF THE FIVE CROSS - VALIDATION FOLDS (df = 4),                   glass blur      88.8     89.5         78.8                 79.1
+ H OLM FAMILY OF 4 CONDITIONS , α = 0.05; δ < 0 MEANS LDA TENDS                     impulse noise   94.8     95.3         80.8                 81.7
+   TO BE MORE ACCURATE , AND NO ORL CONDITION IS SIGNIFICANT.                       motion blur     82.4     82.1         62.4                 63.0
+                                                                                    rotate          84.8     85.9         69.8                 69.7
+           Data Condition    ∆ (pp)    95% CI        Cliff’s δ pHolm                scale           53.5     57.2         39.7                 40.7
+                                                                                    shear           88.9     89.2         76.4                 75.2
+           UCI gaussian 0.05 +2.13 [+1.99, +2.29]     1.00    0.020                 shot noise      93.5     94.3         84.9                 85.0
+           UCI gaussian 0.1 +2.85 [+2.54, +3.13]      1.00    0.020                 spatter         94.2     94.1         84.8                 84.5
+           UCI gaussian 0.2 +5.19 [+4.96, +5.44]      1.00    0.020
+                                                                                    stripe          67.2     59.2         37.5                 41.2
+           UCI gaussian 0.3 +9.25 [+8.81, +9.69]      1.00    0.020
+           UCI saltpepper 0.2 +8.43 [+7.93, +8.93]    1.00    0.020                 translate       19.7     20.2         14.1                 13.9
+           ORL clean          -1.50 [-3.50, +0.00]    -0.36   0.642                 zigzag          95.0     95.4         73.4                 74.1
+           ORL gaussian 0.1 -1.75 [-3.25, -0.40]      -0.44   0.624
+           ORL gaussian 0.2 -1.40 [-3.05, +0.05]      -0.36   0.642
+                                                                                    Mean            75.5     74.1         59.1                 59.2
+           ORL saltpepper 0.2 -1.75 [-3.25, +0.10]    -0.44   0.642
+
+                                                                                                           TABLE XXI
+                                                                                   1-NN ACCURACY (%) OF THE ADDITIONAL REPRESENTATIONS (5
+ext_figures2.py,                 ext_tuned_figures.py,                           REPETITIONS ). T HE MODERATE AND STRONG LEVELS ARE σ = 0.2/0.3
+                                                                                           FOR UCI AND ORL AND 0.3/0.5 FOR MNIST.
+ext_revisions.py and consistency_check.py,
+with        make_figures.py,              make_tables.py,
+                                                                                               Data Method          Clean Moderate Strong
+make_extra_tables.py and make_elsevier.py for
+the figures and tables. The seeds of all experimental                                          UCI (σ = 0.2 / 0.3)
+                                                                                                    DAE            97.7       95.6      90.5
+draws are fixed in the scripts. The code, the result                                                Kernel PCA 97.2           95.5      89.4
+files and the manuscript sources are available at                                                   RDA            97.0       79.3      36.6
+https://github.com/cyberkhalil/pca-lda-noise-robustness                                        MNIST (σ = 0.3 / 0.5)
+and archived at https://doi.org/10.5281/zenodo.25342271.                                            DAE           93.9        92.2      84.7
+   Data availability. All datasets are public benchmarks; only                                      Kernel PCA 95.5           90.3      32.2
+                                                                                                    RDA           95.6        16.0      10.0
+the UCI Optical Digits are included with the repository, and
+                                                                                               ORL (σ = 0.2 / 0.3)
+the remaining datasets must be obtained from their original                                         DAE            71.0       68.5      63.2
+sources. UBIRIS.v2 images are used under their licence and                                          Kernel PCA 88.0           80.4      61.0
+are not redistributed with the code or the manuscript; users                                        RDA            59.0       53.1      33.9
+must obtain them from the data owner.
+   Ethics and data statement. The study uses only publicly
+available, previously collected benchmark datasets of digits,                    [8] D. L. Swets and J. Weng, “Using discriminant eigenfeatures for image
+faces and iris images; no new human participants were re-                            retrieval,” IEEE Transactions on Pattern Analysis and Machine Intelli-
+                                                                                     gence, vol. 18, no. 8, pp. 831–836, 1996.
+cruited and no new personal data were collected.                                 [9] S. J. Raudys and A. K. Jain, “Small sample size effects in statistical
+                                                                                     pattern recognition: Recommendations for practitioners,” IEEE Trans-
+                     S UPPLEMENTARY TABLES                                           actions on Pattern Analysis and Machine Intelligence, vol. 13, no. 3,
+                                                                                     pp. 252–264, 1991.
+                             R EFERENCES                                        [10] J. H. Friedman, “Regularized discriminant analysis,” Journal of the
+ [1] D. Zhang, X. Jing, and J. Yang, Biometric Image Discrimination                  American Statistical Association, vol. 84, no. 405, pp. 165–175, 1989.
+     Technologies. Hershey, PA: Idea Group Inc., 2006.                          [11] T. Hastie, A. Buja, and R. Tibshirani, “Penalized discriminant analysis,”
+ [2] A. M. Martinez and A. C. Kak, “PCA versus LDA,” IEEE Transactions               The Annals of Statistics, vol. 23, no. 1, pp. 73–102, 1995.
+     on Pattern Analysis and Machine Intelligence, vol. 23, no. 2, pp. 228–     [12] O. Ledoit and M. Wolf, “A well-conditioned estimator for large-
+     233, 2001.                                                                      dimensional covariance matrices,” Journal of Multivariate Analysis,
+ [3] E. Alpaydin and C. Kaynak, “Optical recognition of handwritten digits,”         vol. 88, no. 2, pp. 365–411, 2004.
+     UCI Machine Learning Repository, 1998, dataset, 64 attributes, 5,620       [13] F. De la Torre and M. J. Black, “A framework for robust subspace
+     instances.                                                                      learning,” International Journal of Computer Vision, vol. 54, no. 1–3,
+ [4] Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, “Gradient-based learning        pp. 117–142, 2003.
+     applied to document recognition,” Proceedings of the IEEE, vol. 86,        [14] A. Leonardis and H. Bischof, “Dealing with occlusions in the eigenspace
+     no. 11, pp. 2278–2324, 1998.                                                    approach,” in Proc. IEEE Conf. Computer Vision and Pattern Recogni-
+ [5] F. S. Samaria and A. C. Harter, “Parameterisation of a stochastic model         tion (CVPR), 1996, pp. 453–458.
+     for human face identification,” in Proc. IEEE Workshop on Applications     [15] Q. Ke and T. Kanade, “Robust L1 norm factorization in the presence of
+     of Computer Vision (WACV), 1994, pp. 138–142.                                   outliers and missing data by alternative convex programming,” in Proc.
+ [6] F. Wilcoxon, “Individual comparisons by ranking methods,” Biometrics            IEEE Computer Society Conf. Computer Vision and Pattern Recognition
+     Bulletin, vol. 1, no. 6, pp. 80–83, 1945.                                       (CVPR), vol. 1, 2005, pp. 739–746.
+ [7] S. Holm, “A simple sequentially rejective multiple test procedure,”        [16] J. Wright, A. Y. Yang, A. Ganesh, S. S. Sastry, and Y. Ma, “Robust face
+     Scandinavian Journal of Statistics, vol. 6, no. 2, pp. 65–70, 1979.             recognition via sparse representation,” IEEE Transactions on Pattern
+
